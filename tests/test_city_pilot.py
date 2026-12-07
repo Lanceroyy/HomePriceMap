@@ -1,6 +1,9 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -8,6 +11,7 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+import city_pages_builder as city_builder  # noqa: E402
 from city_pages_builder import local_comparison_section, targeted_context_section, meta_description  # noqa: E402
 
 
@@ -144,6 +148,81 @@ class CityPilotTests(unittest.TestCase):
             with self.subTest(filename=filename):
                 self.assertIn('href="cities/ca-los-angeles.html"', text)
                 self.assertIn('href="cities/ga-canton.html"', text)
+
+
+class GonzalesComparisonTests(unittest.TestCase):
+    def setUp(self):
+        self.gonzales = city("Gonzales", "LA", "Ascension Parish", 290_000)
+        self.parish = {
+            "name": "Ascension Parish",
+            "state": "LA",
+            "value": 310_000,
+            "as_of": self.gonzales["as_of"],
+        }
+
+    def build_profiles(self, counties, target=None):
+        target = self.gonzales if target is None else target
+        cities = [target, city("Baton Rouge", "LA", "East Baton Rouge Parish", 240_000)]
+        crime = {
+            f"{record['state']}|{record['name'].replace(' ', '').lower()}": {
+                "name": record["name"], "state": record["state"], "population": 9_000,
+            }
+            for record in cities
+        }
+        with tempfile.TemporaryDirectory(prefix="homepricemap-gonzales-") as directory:
+            root = Path(directory)
+            data = root / "data"
+            data.mkdir()
+            for name, content in (
+                ("city_prices.json", {"cities": cities}),
+                ("county_prices.json", {"counties": counties}),
+                ("crime_data_city.json", {"cities": crime}),
+            ):
+                (data / name).write_text(json.dumps(content), encoding="utf-8")
+            with patch.multiple(
+                city_builder, ROOT=root, OUT_DIR=root / "cities",
+                CITY_PATH=data / "city_prices.json", COUNTY_PATH=data / "county_prices.json",
+                CITY_CRIME_PATH=data / "crime_data_city.json", CITY_INCOME_PATH=data / "missing-income.json",
+                CITY_HISTORY_PATH=data / "missing-history.json", MIN_EXPECTED_PROFILES=1,
+            ):
+                urls = city_builder.build()
+            self.assertEqual(2, len(urls))
+            return {
+                path.stem: path.read_text(encoding="utf-8")
+                for path in (root / "cities").glob("*.html")
+            }
+
+    def test_gonzales_prefills_ascension_parish_without_changing_other_city_links(self):
+        pages = self.build_profiles({"22005": dict(self.parish)})
+        self.assertIn(
+            'href="../compare.html#places=city%3Ala-gonzales,county%3A22005">'
+            'Compare Gonzales with Ascension Parish overall</a>',
+            pages["la-gonzales"],
+        )
+        self.assertIn(
+            'href="../compare.html#places=city%3Ala-baton-rouge">Compare Baton Rouge with another place</a>',
+            pages["la-baton-rouge"],
+        )
+        self.assertNotIn("county%3A22005", pages["la-baton-rouge"])
+
+    def test_gonzales_omits_an_unconfirmed_parish_from_the_comparison(self):
+        for counties, target in (
+            ({}, self.gonzales),
+            ({"22001": dict(self.parish)}, self.gonzales),
+            ({"22005": dict(self.parish, state="TX")}, self.gonzales),
+            ({"22005": dict(self.parish, name="Somewhere Else Parish")}, self.gonzales),
+            ({"22005": dict(self.parish, value=0)}, self.gonzales),
+            ({"22005": dict(self.parish, as_of="2026-06-30")}, self.gonzales),
+            ({"22005": dict(self.parish, as_of="2026-07-32")}, self.gonzales),
+            ({"22005": dict(self.parish)}, dict(self.gonzales, county="Other Parish")),
+        ):
+            with self.subTest(counties=counties, target=target):
+                html = self.build_profiles(counties, target)["la-gonzales"]
+                self.assertIn(
+                    'href="../compare.html#places=city%3Ala-gonzales">Compare Gonzales with another place</a>',
+                    html,
+                )
+                self.assertNotIn("county%3A22005", html)
 
 
 if __name__ == "__main__":

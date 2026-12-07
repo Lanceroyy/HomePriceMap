@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Median Home Price by County Map (2026) | HomePriceMap</title>
-<meta name="description" content="Interactive choropleth map of median home values across every U.S. county, with crime data and year-over-year price trends.">
+<meta name="description" content="Search an interactive map of Zillow home values across tracked U.S. counties. See year-over-year changes and open county profiles for local context.">
 <link rel="canonical" href="https://homepricemap.us/counties.html">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" href="/assets/icon-512.png" sizes="512x512">
@@ -14,11 +14,11 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://homepricemap.us/counties.html">
 <meta property="og:title" content="Median Home Price by County Map (2026) | HomePriceMap">
-<meta property="og:description" content="Interactive choropleth map of median home values across every U.S. county, with crime data and year-over-year price trends.">
+<meta property="og:description" content="Search an interactive map of Zillow home values across tracked U.S. counties. See year-over-year changes and open county profiles for local context.">
 <meta property="og:image" content="https://homepricemap.us/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Median Home Price by County Map (2026) | HomePriceMap">
-<meta name="twitter:description" content="Interactive choropleth map of median home values across every U.S. county, with crime data and year-over-year price trends.">
+<meta name="twitter:description" content="Search an interactive map of Zillow home values across tracked U.S. counties. See year-over-year changes and open county profiles for local context.">
 <meta name="twitter:image" content="https://homepricemap.us/assets/og-image.jpg">
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t)d.setAttribute("data-theme",t);}catch(e){}function cur(){return d.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}function label(){var b=document.querySelector(".theme-toggle");if(b)b.textContent=cur()==="dark"?"Light":"Dark";}window.toggleTheme=function(){var n=cur()==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n);}catch(e){}label();};document.addEventListener("DOMContentLoaded",label);})();</script>
 <link rel="stylesheet" href="css/style.css">
@@ -42,8 +42,8 @@
   <div id="map"></div>
 
   <div class="panel">
-    <h3>Search counties</h3>
-    <input type="search" id="searchBox" list="countyList" placeholder="e.g. Cook County, IL">
+    <h3 id="countySearchHeading">Search counties</h3>
+    <input type="search" id="searchBox" list="countyList" aria-labelledby="countySearchHeading" placeholder="e.g. Cook County, IL">
     <datalist id="countyList"></datalist>
     <p style="font-size:11px;color:var(--text-dim);margin-top:10px;"><a href="about.html">About</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="privacy-policy.html">Privacy</a></p>
   </div>
@@ -57,13 +57,13 @@
 
 <section class="content-section">
   <h1>Median Home Price by County Map (2026)</h1>
-  <p>This map colors every county in the United States by its current median home value, using Zillow Research's Home Value Index (ZHVI). Darker, cooler colors indicate lower-priced counties; brighter, warmer colors indicate higher-priced ones. Hover over any county for a quick preview, or click one to lock in its details — median value, year-over-year price change, and local crime statistics where available — in the panel at the bottom of the screen.</p>
+  <p>Search for a county and state, such as Cook County, IL, or select a county on the map. The details panel shows Zillow's typical home value and the year-over-year change where available. Follow the county profile link for monthly price history, local household income, and reported crime data where available.</p>
 
   <h2 class="subheading">Data source and methodology</h2>
   <p>Home price figures are pulled directly from Zillow Research's public ZHVI dataset via an automated job that runs daily, so the numbers here stay current with Zillow's own monthly releases. County boundaries are rendered from the U.S. Census Bureau's TIGER/Line geographic data via the open-source us-atlas project. Crime figures are sourced from the FBI's Uniform Crime Reporting Program and are shown as a population-weighted average of that county's reporting cities, since the FBI's own county-level table excludes crimes handled by any city police department within the county.</p>
 
   <h2 class="subheading">Reading the map</h2>
-  <p>A county with no visible color fill, or shown in the darkest gray tone, simply means Zillow doesn't publish ZHVI data for that county — typically very rural counties with too few home sales to produce a statistically reliable estimate. This is a limitation of the underlying data, not an error in the map itself.</p>
+  <p>Darker colors indicate lower home values; brighter colors indicate higher ones. Slate gray marks counties without a Zillow value in the current dataset.</p>
 </section>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

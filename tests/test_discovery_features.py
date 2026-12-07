@@ -1,6 +1,8 @@
+import json
 import re
 import unittest
 from pathlib import Path
+from urllib.parse import unquote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +57,47 @@ class DiscoveryFeatureTests(unittest.TestCase):
         self.assertIn('id="homePlaceSearchResults"', html)
         self.assertIn('href="compare.html"', html)
         self.assertIn('src="js/place-search.js"', html)
+
+    def test_homepage_county_action_sits_with_finder_and_keeps_the_existing_card(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        finder = html.split('<section class="home-finder"', 1)[1].split("</section>", 1)[0]
+
+        self.assertIn('<a class="button-link" href="counties.html">Explore county home values</a>', finder)
+        self.assertIn('href="compare.html"', finder)
+        self.assertIn('<title>U.S. Home Price Map by County &amp; City | HomePriceMap</title>', html)
+        self.assertRegex(html, r'<a class="choice-card" href="counties\.html">\s*<span[^>]*>[^<]*</span>\s*<h2>Home Values by County</h2>')
+
+    def test_county_map_copy_describes_search_change_and_profiles(self):
+        html = (ROOT / "counties.html").read_text(encoding="utf-8")
+        descriptions = re.findall(
+            r'<meta (?:name|property)="(?:description|og:description|twitter:description)" content="([^"]+)">',
+            html,
+        )
+        self.assertEqual(3, len(descriptions))
+        self.assertEqual(1, len(set(descriptions)))
+        for text in ("tracked U.S. counties", "year-over-year", "county profiles"):
+            self.assertIn(text, descriptions[0])
+        self.assertIn('<h3 id="countySearchHeading">Search counties</h3>', html)
+        self.assertRegex(html, r'<input[^>]+id="searchBox"[^>]+aria-labelledby="countySearchHeading"')
+        self.assertIn('<h1>Median Home Price by County Map (2026)</h1>', html)
+        self.assertIn("Search for a county and state", html)
+        self.assertIn("county profile link", html)
+        self.assertNotIn("every U.S. county", html)
+
+    def test_comparison_example_links_to_two_real_catalog_places(self):
+        html = (ROOT / "compare.html").read_text(encoding="utf-8")
+        empty = html.split('id="comparisonEmpty"', 1)[1].split("</div>", 1)[0]
+        link = re.search(r'href="#places=([^"]+)">Compare Los Angeles and Lancaster, CA</a>', empty)
+        self.assertIsNotNone(link)
+
+        ids = [unquote(value) for value in link.group(1).split(",")]
+        self.assertEqual(["city:ca-los-angeles", "city:ca-lancaster"], ids)
+        catalog = json.loads((ROOT / "data" / "place_index.json").read_text(encoding="utf-8"))
+        by_id = {row["id"]: row for row in catalog["places"]}
+        for place_id in ids:
+            with self.subTest(place_id=place_id):
+                self.assertEqual("CA", by_id[place_id]["state"])
+                self.assertTrue((ROOT / by_id[place_id]["url"].lstrip("/")).is_file())
 
     def test_missing_pages_offer_root_relative_navigation_without_being_indexed(self):
         html = (ROOT / "404.html").read_text(encoding="utf-8")

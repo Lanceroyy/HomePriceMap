@@ -171,7 +171,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <h1 style="font-size:30px;">Median Home Price in {city_name}, {state}</h1>
   <p>The median home value in <b>{city_name}, {state}</b> is <b>{value_fmt}</b>, {yoy_sentence}</p>
   {map_link}
-  <p><a class="button-link" href="../compare.html#places={compare_id}">Compare {city_name} with another place</a></p>
+  <p><a class="button-link" href="../compare.html#places={compare_id}">Compare {city_name} with {compare_place}</a></p>
 </div>
 
 {freshness_section}
@@ -459,6 +459,22 @@ def local_comparison_section(city, eligible_by_location):
     )
 
 
+def gonzales_comparison_fips(city, counties):
+    """Limit the prefilled pilot to one confirmed city/parish pair."""
+    if (city.get("state"), city.get("name"), city.get("county")) != ("LA", "Gonzales", "Ascension Parish"):
+        return None
+
+    # Use the exact FIPS identity, not the legacy shortened-name lookup.
+    fips = "22005"
+    parish = counties.get(fips) or {}
+    value = parish.get("value")
+    if (parish.get("state") != city["state"] or parish.get("name") != city["county"]
+            or type(value) not in (int, float) or not 0 < value < float("inf")):
+        return None
+    month = source_period_label([city])
+    return fips if month != "Unavailable" and source_period_label([parish]) == month else None
+
+
 def build():
     for p in (CITY_PATH, COUNTY_PATH, CITY_CRIME_PATH):
         if not p.exists():
@@ -587,6 +603,11 @@ def build():
             else:
                 nearby_section = ""
 
+            parish_fips = gonzales_comparison_fips(c, counties)
+            compare_id = quote_plus("city:" + slug)
+            if parish_fips:
+                compare_id += "," + quote_plus("county:" + parish_fips)
+
             html = PAGE_TEMPLATE.format(
                 ga=GA_SNIPPET,
                 title="Median Home Price in {}, {} ({}) | Home Price Map".format(name, state, as_of[:4]),
@@ -602,7 +623,8 @@ def build():
                         quote_plus("{}, {}".format(name, state)), escape(name)
                     ) if isinstance(c.get("lat"), (int, float)) and isinstance(c.get("lon"), (int, float)) else ""
                 ),
-                compare_id=quote_plus("city:{}-{}".format(state.lower(), slugify(name))),
+                compare_id=compare_id,
+                compare_place="Ascension Parish overall" if parish_fips else "another place",
                 state=state,
                 state_name=state_name,
                 state_slug=state_slug,

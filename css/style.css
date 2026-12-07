@@ -251,6 +251,11 @@ header.topbar nav a.active { color: var(--text); }
   text-transform: uppercase;
 }
 .home-finder-compare { margin: 12px 0 0; font-size: 13px; }
+.home-finder-map .button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 
 .place-search {
   position: relative;
@@ -354,6 +359,7 @@ header.topbar nav a.active { color: var(--text); }
 }
 .comparison-empty h2 { margin: 0 0 8px; }
 .comparison-empty p { margin: 0; color: var(--text-dim); }
+.comparison-empty .comparison-example { margin-top: 12px; }
 .comparison-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

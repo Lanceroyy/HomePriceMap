@@ -137,14 +137,18 @@ Promise.all([
   countyListEl.innerHTML = names.map(n => `<option value="${n}"></option>`).join("");
 
   searchBox.addEventListener("change", () => {
-    const lyr = layerByKey[searchBox.value];
+    const query = searchBox.value.trim().toLowerCase();
+    const key = names.find(name => name.toLowerCase() === query);
+    const lyr = layerByKey[key];
     if (lyr) {
+      searchBox.value = key;
       map.fitBounds(lyr.getBounds(), { maxZoom: 8 });
-      const fips = Object.keys(counties).find(f => `${counties[f].name}, ${counties[f].state}` === searchBox.value);
+      const fips = Object.keys(counties).find(f => `${counties[f].name}, ${counties[f].state}` === key);
       const rec = counties[fips];
       if (rec) {
-        selectedFips = null; // force a fresh lock even if it's the same county as before
-        selectedLyr = null;
+        // Search always locks its result, even when repeated. Retain the old
+        // layer so selectCounty() can clear its outline before selecting again.
+        selectedFips = null;
         selectCounty(fips, lyr, rec, "search");
       }
     }
