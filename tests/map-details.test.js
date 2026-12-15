@@ -190,3 +190,122 @@ test("county hover previews are untracked and do not overwrite a search lock", a
   assert.equal(app.layers["06037"].style.color, "#ffffff");
 });
 
+async function cityMapFixture(suffix = "", narrow = false) {
+  const cities = [
+    { name: "Austin", state: "TX", county: "Travis County", lat: 30, lon: -98, value: 450000 },
+    { name: "Oak Hill", state: "TX", county: "East County", lat: 31, lon: -96, value: 310000 },
+    { name: "Oak Hill", state: "TX", county: "West County", lat: 32, lon: -99, value: 390000 },
+    { name: "LaSalle", state: "IL", county: "North County", lat: 41, lon: -89, value: 150000 },
+    { name: "Lasalle", state: "IL", county: "South County", lat: 40, lon: -90, value: 180000 },
+  ];
+  const window = {
+    location: new URL("https://homepricemap.us/cities.html" + suffix),
+    history: { replaceState(_state, _title, next) { window.location = new URL(next, window.location); } },
+  };
+  const selections = [], views = [], tooltips = [], fits = [];
+  const map = {
+    zoomControl: { setPosition() {} },
+    getSize: () => ({ x: narrow ? 390 : 1440, y: 800 }),
+    fitBounds(points, options) { fits.push({ points, options }); },
+    setView(coords, zoom) { views.push([...coords, zoom]); return this; },
+  };
+  let change;
+  const searchBox = { value: "", parentElement: { offsetTop: 8, offsetHeight: 112 } };
+  const infoBox = { offsetLeft: 8, offsetWidth: 246, offsetTop: 390 };
+  const elements = { searchBox, cityList: {}, infoBox, legend: { querySelector: () => ({ addEventListener() {} }) } };
+  await new Promise((resolve, reject) => {
+    searchBox.addEventListener = (event, handler) => {
+      if (event === "change") change = handler;
+    };
+    const sandbox = vm.createContext({
+      window, URL, URLSearchParams, console: { error: reject },
+      document: { getElementById: id => elements[id], addEventListener() {} },
+      gtag(_type, event, params) { if (event === "region_select") selections.push(params); },
+      fetch: async resource => ({ ok: resource === "data/city_prices.json", json: async () => ({ cities }) }),
+      L: {
+        map: () => map,
+        tileLayer: () => ({ addTo() {} }),
+        layerGroup: () => ({ addTo() { return this; } }),
+        circleMarker: coords => ({
+          addTo() {}, on() {}, bindTooltip() {},
+          openTooltip() { tooltips.push([...coords]); },
+        }),
+      },
+    });
+    vm.runInContext(source, sandbox);
+    for (const file of ["city-identity.js", "cities.js"]) {
+      vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", file), "utf8"), sandbox);
+    }
+    setImmediate(resolve);
+  });
+  return { window, elements, selections, views, tooltips, fits, search(value) { searchBox.value = value; change(); } };
+}
+
+test("city map fits search and shared results between the search panel and the current details card", async () => {
+  const app = await cityMapFixture("#city=Austin%2C+TX", true);
+  assert.equal(app.fits.length, 1);
+  assert.deepEqual([...app.fits[0].points[0]], [30, -98]);
+  assert.deepEqual([...app.fits[0].options.paddingTopLeft], [0, 120]);
+  assert.deepEqual([...app.fits[0].options.paddingBottomRight], [0, 410]);
+  app.elements.infoBox.offsetTop = 350;
+  app.search("oak hill, tx (east county)");
+  assert.equal(app.fits.length, 2);
+  assert.deepEqual([...app.fits[1].points[0]], [31, -96]);
+  assert.deepEqual([...app.fits[1].options.paddingBottomRight], [0, 450]);
+  assert.equal(app.fits[1].options.maxZoom, 10);
+  assert.deepEqual(app.selections.map(s => s.selection_method), ["deep_link", "search"]);
+});
+
+test("city map normalizes typed labels, zooms and records one search per selection", async () => {
+  const app = await cityMapFixture();
+  for (const query of ["  austin, tx  ", "AUSTIN,TX", "Austin ,  TX", "Austin, TX"]) {
+    app.search(query);
+    assert.equal(app.elements.searchBox.value, "Austin, TX");
+    assert.match(app.elements.infoBox.innerHTML, /Austin, TX/);
+    assert.equal(app.window.location.hash, "#city=Austin%2C+TX");
+    assert.deepEqual(app.views.at(-1), [30, -98, 10]);
+    assert.deepEqual(app.tooltips.at(-1), [30, -98]);
+  }
+  assert.equal(app.selections.length, 4);
+  assert.ok(app.selections.every(s => s.selection_method === "search" && s.region_type === "city"));
+});
+
+test("city map requires the right county for repeated city names", async () => {
+  const app = await cityMapFixture();
+  for (const [county, value] of [["East", 310000], ["West", 390000]]) {
+    app.search(` oak   hill, tx (${county.toUpperCase()} county) `);
+    assert.equal(app.elements.searchBox.value, `Oak Hill, TX (${county} County)`);
+    assert.equal(app.selections.at(-1).region_value, value);
+    assert.equal(app.window.location.hash, `#city=Oak+Hill%2C+TX&county=${county}+County`);
+  }
+  assert.equal(app.selections.length, 2);
+});
+
+test("city map ignores ambiguous, inherited, partial and unknown labels without changing selection", async () => {
+  const app = await cityMapFixture();
+  app.search("LaSalle, IL");
+  const selected = app.window.location.href;
+  for (const query of ["", "  ", "Austin", "Oak Hill, TX", "Not Here, TX", "LASALLE, IL", "constructor", "__proto__"]) {
+    app.search(query);
+    assert.equal(app.window.location.href, selected);
+    assert.equal(app.selections.length, 1);
+    assert.equal(app.views.length, 2); // Initial view and one selection.
+    assert.equal(app.tooltips.length, 1);
+  }
+  assert.equal(app.selections[0].region_value, 150000);
+  app.search("Lasalle, IL");
+  assert.equal(app.selections[1].region_value, 180000);
+});
+
+test("city map still resolves legacy and fragment links to canonical or county-specific records", async () => {
+  for (const prefix of ["?", "#"]) {
+    const canonical = await cityMapFixture(prefix + "city=Oak+Hill%2C+TX");
+    assert.equal(canonical.selections[0].region_value, 390000);
+    assert.equal(canonical.selections[0].selection_method, "deep_link");
+    assert.equal(canonical.window.location.search, "");
+    const east = await cityMapFixture(prefix + "city=Oak+Hill%2C+TX&county=East+County");
+    assert.equal(east.selections[0].region_value, 310000);
+    assert.equal(east.window.location.hash, "#city=Oak+Hill%2C+TX&county=East+County");
+  }
+});
+

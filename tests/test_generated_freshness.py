@@ -79,7 +79,7 @@ class GeneratedFreshnessTests(unittest.TestCase):
             'CA|example':{'name':'Example','state':'CA','population':6000,'violent_crime_rate':100,'property_crime_rate':200},
             'CA|tiny':{'name':'Tiny','state':'CA','population':4999}}}
 
-    def build(self, day='2024-04-03'):
+    def build(self, day='2024-04-03', income=None):
         for filename, payload in (('county_prices.json',self.counties), ('city_prices.json',self.cities),
                                    ('crime_data_city.json',self.crime)):
             (self.data/filename).write_text(json.dumps(payload), encoding='utf-8')
@@ -100,7 +100,7 @@ class GeneratedFreshnessTests(unittest.TestCase):
             stack.enter_context(patch.object(county_builder,'MIN_EXPECTED_PROFILES',1))
             city_builder.build()
             county_builder.build_pages(self.counties)
-            state_builder.build_state_pages(self.counties, None, city_data=self.cities)
+            state_builder.build_state_pages(self.counties, None, income_data=income, city_data=self.cities)
         return {name:(self.root/name).read_text(encoding='utf-8') for name in (
             'cities/ca-example.html','counties/ca-example-county.html','states/california.html','states.html')}
 
@@ -122,6 +122,48 @@ class GeneratedFreshnessTests(unittest.TestCase):
         self.assertIn('City housing-data period:</b> February 2024', pages['states/california.html'])
         self.assertNotIn('City housing-data period', pages['states.html'])
         self.assertFalse((self.root/'cities/ca-tiny.html').exists())
+
+    def test_directory_distinguishes_home_values_from_income_based_affordability(self):
+        pages = self.build()
+        hub = pages['states.html']
+        descriptions = re.findall(
+            r'<meta (?:name|property)="(?:description|og:description|twitter:description)" content="([^"]+)">',
+            hub)
+        self.assertEqual(3, len(descriptions))
+        self.assertEqual(1, len(set(descriptions)))
+        self.assertIn('price-to-income', descriptions[0])
+        self.assertIn('where available', descriptions[0])
+        self.assertIn('lowest and highest typical home values', hub)
+        self.assertIn('median household income', hub)
+        hero = hub.split('<h1', 1)[1].split('</div>', 1)[0]
+        self.assertIn('<a href="counties.html">explore the county map</a>', hero)
+        self.assertTrue((ROOT / 'counties.html').is_file())
+        self.assertNotIn('most affordable counties', hub.lower())
+        self.assertIn('href="states/california.html">California ', hub)
+        self.assertIn('href="https://homepricemap.us/states.html"', hub)
+        state = pages['states/california.html']
+        self.assertIn('All Counties in California by Home Price', state)
+        self.assertNotIn('Housing Affordability by County', state)
+        self.assertNotIn('Most Affordable Counties', state)
+
+    def test_cheapest_county_is_not_necessarily_most_affordable(self):
+        # Trigger the separate top/bottom lists (>12 counties). Example County
+        # has the lowest price, but Other County has the lowest income multiple.
+        counties = self.counties['counties']
+        for i in range(4, 15):
+            counties[f'06{i:03}'] = dict(counties['06001'], name=f'Test {i} County', value=300000 + i)
+        income = {'counties': {
+            fips: {'name': row['name'], 'median_household_income': 100000 if fips == '06002' else 25000}
+            for fips, row in counties.items() if row['value'] is not None
+        }}
+        state = self.build(income=income)['states/california.html']
+        self.assertNotIn('most expensive and most affordable', state.lower())
+        self.assertNotIn('Cheapest & Most Affordable', state)
+        price = state.split('<h2>Lowest Home Values in California</h2>', 1)[1]
+        ratio = state.split('<h2>Most Affordable Counties in California Relative to Local Income</h2>', 1)[1]
+        self.assertIn('>Example County</a>', price.split('</div>', 1)[0])
+        self.assertIn('>Other County</a>', ratio.split('</div>', 1)[0])
+        self.assertIn('2.0&times; income', ratio.split('</div>', 1)[0])
 
     def test_valid_input_seo_titles_remain_exact(self):
         pages = self.build()

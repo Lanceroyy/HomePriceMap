@@ -42,8 +42,8 @@
   <div id="map"></div>
 
   <div class="panel">
-    <h3>Search cities</h3>
-    <input type="search" id="searchBox" list="cityList" placeholder="e.g. Austin, TX">
+    <h3 id="citySearchHeading">Search cities</h3>
+    <input type="search" id="searchBox" list="cityList" aria-labelledby="citySearchHeading" placeholder="e.g. Austin, TX">
     <datalist id="cityList"></datalist>
     <p style="font-size:11px;color:var(--text-dim);margin-top:10px;"><a href="about.html">About</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="privacy-policy.html">Privacy</a></p>
   </div>
@@ -57,11 +57,11 @@
 
 <section class="content-section">
   <h1>Median Home Price by City Map (2026)</h1>
-  <p>Every marker on this map represents an individual city or town, colored by its current median home value from Zillow Research's Home Value Index (ZHVI). Use the search box to jump straight to a specific city, or click any marker to see its median value, year-over-year price change, and local crime statistics where the FBI has reporting data available for that city.</p>
-  <p>For a closer look at local affordability and neighboring cities, explore the <a href="cities/ca-los-angeles.html">Los Angeles, CA</a> or <a href="cities/ga-canton.html">Canton, GA</a> profiles.</p>
+  <p>Enter a city and state, like Austin, TX, or choose a marker to see Zillow’s typical home value. Where available, you’ll also see the year-over-year change, local household income and reported crime rates.</p>
+  <p>To see how home values compare with local incomes, <a href="compare.html">compare up to three cities or counties</a> side by side. You can also explore individual profiles for <a href="cities/ca-los-angeles.html">Los Angeles, CA</a> and <a href="cities/ga-canton.html">Canton, GA</a>.</p>
 
   <h2 class="subheading">Data source and methodology</h2>
-  <p>Home price figures come from Zillow Research's public ZHVI dataset, refreshed automatically every day. City coordinates are matched against the U.S. Census Bureau's Gazetteer place files. Crime statistics are sourced directly from the FBI's Uniform Crime Reporting Program's "Offenses Known to Law Enforcement by City" table, reflecting crimes reported by that city's own police department.</p>
+  <p>Home values come from the Zillow Home Value Index (ZHVI). We check daily for new monthly data. City coordinates are matched against the U.S. Census Bureau's Gazetteer place files. Crime statistics are sourced directly from the FBI's Uniform Crime Reporting Program's "Offenses Known to Law Enforcement by City" table, reflecting crimes reported by that city's own police department.</p>
 
   <h2 class="subheading">Why some cities don't show a marker or crime data</h2>
   <p>Not every city or town in the country is covered. Zillow's ZHVI only publishes estimates for places with enough recorded home sales to be statistically reliable, and the FBI only reports crime data for agencies that submitted a complete year of records. Smaller towns, especially ones without their own police department, are the most likely to be missing one or both figures — that's a gap in the underlying public data, not an error on this site.</p>

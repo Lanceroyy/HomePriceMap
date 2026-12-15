@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generates one static SEO listicle page per state from county and city price
-data ("most expensive / most affordable counties in <State>" plus links to
+data (county home values, separate price-to-income rankings and links to
 representative city pages), a states.html hub page linking to all of them, and
 rewrites sitemap.xml to include every published county, city, state and static
 page.
@@ -458,7 +458,7 @@ FAQ_BLOCK = """<div class="content-section" style="padding-top:0;">
 {income_faq}
   <div class="faq-item">
     <h4>What is the cheapest county in {state_name}?</h4>
-    <p>{bottom_name} has the lowest median home value of the {n} {state_name} {counties_word} tracked here, at {bottom_value}. Keep in mind that low home prices often reflect limited local job markets, distance from major metro areas, or shrinking population &mdash; affordability alone doesn't tell you whether somewhere is a good fit.</p>
+    <p>{bottom_name} has the lowest median home value of the {n} {state_name} {counties_word} tracked here, at {bottom_value}. A lower home price is not always more affordable for local households. Their incomes matter, too.</p>
   </div>
   <div class="faq-item">
     <h4>How do {state_name} home prices compare to the rest of the country?</h4>
@@ -610,8 +610,8 @@ def build_state_pages(county_data, crime_data, income_data=None, city_data=None)
         intro = (
             "HomePriceMap tracks {n} {counties_word} in {state_name}. The typical (median) county "
             "in the state has a home value of {state_median}, which is {compare} the U.S. national "
-            "county median of {national_median}. Below are the most expensive and most affordable "
-            "counties in {state_name} by current median home value."
+            "county median of {national_median}. The lists below show the counties with the "
+            "highest and lowest typical home values in {state_name}."
         ).format(
             n=n,
             counties_word="county" if n == 1 else "counties",
@@ -646,7 +646,7 @@ def build_state_pages(county_data, crime_data, income_data=None, city_data=None)
                     "Most Expensive Counties in {}".format(state_name), top10, abbr
                 )
                 + build_state_list_block(
-                    "Cheapest & Most Affordable Counties in {}".format(state_name), bottom10, abbr
+                    "Lowest Home Values in {}".format(state_name), bottom10, abbr
                 )
             )
 
@@ -716,6 +716,11 @@ def build_state_pages(county_data, crime_data, income_data=None, city_data=None)
     return urls
 
 
+HUB_DESCRIPTION = (
+    "Compare county home values by state. See the lowest and highest Zillow home values "
+    "and separate price-to-income rankings where available."
+)
+
 HUB_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -723,7 +728,7 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Home Prices by State | Home Price Map</title>
-<meta name="description" content="Browse the most expensive and most affordable counties in every U.S. state, ranked by median home price.">
+<meta name="description" content="{description}">
 <link rel="canonical" href="{site_url}/states.html">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" href="/assets/icon-512.png" sizes="512x512">
@@ -731,11 +736,11 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 <meta property="og:type" content="website">
 <meta property="og:url" content="{site_url}/states.html">
 <meta property="og:title" content="Home Prices by State | Home Price Map">
-<meta property="og:description" content="Browse the most expensive and most affordable counties in every U.S. state, ranked by median home price.">
+<meta property="og:description" content="{description}">
 <meta property="og:image" content="{site_url}/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Home Prices by State | Home Price Map">
-<meta name="twitter:description" content="Browse the most expensive and most affordable counties in every U.S. state, ranked by median home price.">
+<meta name="twitter:description" content="{description}">
 <meta name="twitter:image" content="{site_url}/assets/og-image.jpg">
 <script>(function(){{var d=document.documentElement;try{{var t=localStorage.getItem("theme");if(t)d.setAttribute("data-theme",t);}}catch(e){{}}function cur(){{return d.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}}function label(){{var b=document.querySelector(".theme-toggle");if(b)b.textContent=cur()==="dark"?"Light":"Dark";}}window.toggleTheme=function(){{var n=cur()==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{{localStorage.setItem("theme",n);}}catch(e){{}}label();}};document.addEventListener("DOMContentLoaded",label);}})();</script>
 <link rel="stylesheet" href="css/style.css">
@@ -756,7 +761,7 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 
 <div class="hero" style="text-align:left;max-width:760px;">
   <h1 style="font-size:30px;">Home Prices by State</h1>
-  <p>Pick a state to see its most expensive and most affordable counties, ranked by current median home value.</p>
+  <p>Pick a state to see the lowest and highest typical home values by county, or <a href="counties.html">explore the county map</a>. Where income data is available, a separate ranking compares home values with median household income.</p>
 </div>
 
 {freshness_section}
@@ -789,6 +794,7 @@ def build_hub_page(hub_rows, page_writer=None, county_records=None):
         for name, href, n in hub_rows
     )
     html = HUB_TEMPLATE.format(ga=GA_SNIPPET, site_url=SITE_URL, links=links,
+                               description=HUB_DESCRIPTION,
                                freshness_section=render_data_freshness(
                                    counties=county_records if county_records is not None else [], prefix=''))
     writer = page_writer if page_writer is not None else PageProvenance(ROOT)

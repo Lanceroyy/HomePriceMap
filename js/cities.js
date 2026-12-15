@@ -12,7 +12,7 @@ const legendEl = document.getElementById("legend");
 const searchBox = document.getElementById("searchBox");
 const cityListEl = document.getElementById("cityList");
 
-const markerBySearchLabel = {};
+const markerBySearchLabel = Object.create(null);
 const markerByCityCounty = {};
 const canonicalMarkerByKey = {};
 let crimeByCityKey = {};
@@ -118,13 +118,43 @@ Promise.all([
     const names = Object.keys(markerBySearchLabel).sort();
     cityListEl.innerHTML = names.map(n => `<option value="${escapeAttr(n)}"></option>`).join("");
 
-    searchBox.addEventListener("change", () => {
-      const hit = markerBySearchLabel[searchBox.value];
-      if (hit) {
-        map.setView([hit.rec.lat, hit.rec.lon], 10);
-        selectCity(hit, "search");
-        hit.marker.openTooltip();
+    function focusCity(hit, method) {
+      selectCity(hit, method);
+      const point = [hit.rec.lat, hit.rec.lon];
+      const size = map.getSize();
+      const panel = searchBox.parentElement;
+      const top = panel.offsetTop + panel.offsetHeight;
+      // On phones the card can cover the map center. Measure after rendering:
+      // income and crime data change how much room the selected city needs.
+      if (infoBox.offsetLeft + infoBox.offsetWidth > size.x / 2 && infoBox.offsetTop > top) {
+        map.fitBounds([point, point], {
+          maxZoom: 10,
+          paddingTopLeft: [0, top],
+          paddingBottomRight: [0, size.y - infoBox.offsetTop],
+        });
+      } else {
+        map.setView(point, 10);
       }
+      hit.marker.openTooltip();
+    }
+
+    function normalizeLabel(label) {
+      return label.trim().toLowerCase().replace(/\s+/g, " ").replace(/ ?, ?/g, ", ");
+    }
+
+    searchBox.addEventListener("change", () => {
+      const query = searchBox.value.trim();
+      if (!query) return;
+      let hit = markerBySearchLabel[query];
+      if (!hit) {
+        // Keep the county qualifier and never guess between similar labels.
+        const normalized = normalizeLabel(query);
+        const matches = names.filter(name => normalizeLabel(name) === normalized);
+        if (matches.length !== 1) return;
+        hit = markerBySearchLabel[matches[0]];
+      }
+      searchBox.value = hit.label;
+      focusCity(hit, "search");
     });
 
     // Store selection in the fragment so it does not create thousands of
@@ -137,11 +167,7 @@ Promise.all([
     const linkedHit = linkedCity && (linkedCounty
       ? markerByCityCounty[`${linkedCity}|${linkedCounty}`]
       : canonicalMarkerByKey[linkedCity]);
-    if (linkedHit) {
-      map.setView([linkedHit.rec.lat, linkedHit.rec.lon], 10);
-      selectCity(linkedHit, "deep_link");
-      linkedHit.marker.openTooltip();
-    }
+    if (linkedHit) focusCity(linkedHit, "deep_link");
   })
   .catch(err => {
     console.error(err);

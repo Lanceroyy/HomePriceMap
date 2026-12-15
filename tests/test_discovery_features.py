@@ -84,6 +84,17 @@ class DiscoveryFeatureTests(unittest.TestCase):
         self.assertIn("county profile link", html)
         self.assertNotIn("every U.S. county", html)
 
+    def test_city_map_search_uses_the_visible_heading_as_its_name(self):
+        html = (ROOT / "cities.html").read_text(encoding="utf-8")
+        self.assertEqual(1, html.count('<h3 id="citySearchHeading">Search cities</h3>'))
+        self.assertRegex(html, r'<input[^>]+id="searchBox"[^>]+aria-labelledby="citySearchHeading"')
+        self.assertIn('list="cityList"', html)
+        intro = html.split('<h1>', 1)[1].split('<h2', 1)[0]
+        self.assertIn('Austin, TX', intro)
+        self.assertIn('Where available, you’ll also see the year-over-year change', intro)
+        self.assertIn('<a href="compare.html">compare up to three cities or counties</a>', intro)
+        self.assertTrue((ROOT / 'compare.html').is_file())
+
     def test_comparison_example_links_to_two_real_catalog_places(self):
         html = (ROOT / "compare.html").read_text(encoding="utf-8")
         empty = html.split('id="comparisonEmpty"', 1)[1].split("</div>", 1)[0]
