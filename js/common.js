@@ -137,13 +137,14 @@ const HOUSEPLANS_MAX_VALUE = 300000;
 // data-* attributes feed the delegated click handler above, so each affiliate
 // click is attributed to the specific region and price that produced it.
 function affiliateCta(regionLabel, value, regionType, selectionMethod, showMortgage) {
-  const attrs = `data-region="${escapeAttr(regionLabel)}" data-region-type="${escapeAttr(regionType)}" data-selection-method="${escapeAttr(selectionMethod || "preview")}" data-value="${value == null ? "" : Math.round(value)}"`;
+  const attrs = `aria-describedby="offerDisclosure" data-region="${escapeAttr(regionLabel)}" data-region-type="${escapeAttr(regionType)}" data-selection-method="${escapeAttr(selectionMethod || "preview")}" data-value="${value == null ? "" : Math.round(value)}"`;
   if (showMortgage) {
-    return `<p class="mortgage-disclosure">Home Price Map may earn a commission if you submit a request through this link.</p>
+    return `<p id="offerDisclosure" class="mortgage-disclosure">Home Price Map may earn a commission if you submit a request through this link.</p>
       <a class="mortgage-cta" data-affiliate="mortgage" ${attrs} href="${AFFILIATE_URL}" target="_top" rel="sponsored">${AFFILIATE_LABEL}</a>`;
   }
   if (HOUSEPLANS_URL && value != null && value <= HOUSEPLANS_MAX_VALUE) {
-    return `<a class="mortgage-cta" data-affiliate="house-plans" ${attrs} href="${HOUSEPLANS_URL}" target="_blank" rel="noopener sponsored">${HOUSEPLANS_LABEL} &rarr;</a>`;
+    return `<p id="offerDisclosure" class="mortgage-disclosure">HomePriceMap may earn a commission if you buy plans from Architectural Designs through this link.</p>
+      <a class="mortgage-cta" data-affiliate="house-plans" ${attrs} href="${HOUSEPLANS_URL}" target="_blank" rel="noopener sponsored">${HOUSEPLANS_LABEL} &rarr;</a>`;
   }
   return "";
 }

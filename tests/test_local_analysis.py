@@ -91,5 +91,47 @@ class LocalAnalysisTests(unittest.TestCase):
             self.assertNotIn('404.html', sitemap)
 
 
+class GonzalesAnalysisTests(unittest.TestCase):
+    page = 'gonzales-vs-ascension-parish-home-values.html'
+    data = 'data/analysis/gonzales-ascension-2026-10.json'
+
+    def test_article_matches_frozen_inputs_and_common_scale(self):
+        source = json.loads((ROOT / self.data).read_text(encoding='utf-8'))
+        html = (ROOT / self.page).read_text(encoding='utf-8')
+        city, parish = source['places']
+        self.assertEqual('2026-10-31', source['as_of'])
+        self.assertEqual(['city:la-gonzales', 'county:22005'], [city['id'], parish['id']])
+        self.assertIsNone(city['income_moe'])
+        self.assertEqual(5417, parish['income_moe'])
+        for row in (city, parish):
+            self.assertIn('href="{}"'.format(row['url']), html)
+            self.assertIn('${:,}'.format(row['value']), html)
+            self.assertIn('${:,}'.format(row['income']), html)
+            self.assertIn('{:.2f}×'.format(row['value'] / row['income']), html)
+        self.assertIn('${:,}'.format(parish['value'] - city['value']), html)
+        self.assertIn('{:.2f}×'.format(city['value'] / parish['income']), html)
+        gaps = [100 * (1 - city[k] / parish[k]) for k in ('value', 'income')]
+        for gap in gaps:
+            self.assertIn('{:.1f}%'.format(gap), html)
+        widths = re.findall(r'analysis-price-bar" style="width:([\d.]+)%"', html)
+        self.assertEqual([f'{gap * 5:.2f}' for gap in gaps], widths)
+        for phrase in ('0% to 20%', 'October 2026', '2020–2024', '±$5,417',
+                       'includes Gonzales', 'not monthly payments', 'href="/' + self.data + '"'):
+            self.assertIn(phrase, html)
+
+    def test_article_discovery_and_compare_link(self):
+        html = (ROOT / self.page).read_text(encoding='utf-8')
+        self.assertEqual(1, html.count('<h1>'))
+        url = 'https://homepricemap.us/' + self.page
+        self.assertIn(f'<link rel="canonical" href="{url}">', html)
+        self.assertIn('href="/compare.html#places=city%3Ala-gonzales,county%3A22005"', html)
+        self.assertIn(f'href="{self.page}"', (ROOT / 'index.html').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(state_pages_builder, 'ROOT', Path(directory)):
+                state_pages_builder.build_sitemap([], {'counties': {}})
+            sitemap = (Path(directory) / 'sitemap.xml').read_text(encoding='utf-8')
+            self.assertEqual(1, sitemap.count(f'<loc>{url}</loc>'))
+
+
 if __name__ == '__main__':
     unittest.main()

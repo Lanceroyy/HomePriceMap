@@ -1,0 +1,28 @@
+{
+  "as_of": "2026-10-31",
+  "home_value_source": "Zillow Home Value Index (ZHVI), typical home value in dollars",
+  "home_value_source_url": "https://www.zillow.com/research/data/",
+  "income_source": "2020–2024 ACS 5-year estimates, B19013, median household income in 2024 dollars",
+  "income_source_url": "https://data.census.gov/table/ACSDT5Y2024.B19013",
+  "income_moe_note": "Dollar margin of error. Null means the margin was not present in the source export used here.",
+  "places": [
+    {
+      "id": "city:la-gonzales",
+      "name": "Gonzales, LA",
+      "url": "/cities/la-gonzales.html",
+      "geo_id": "1600000US2229850",
+      "value": 289641,
+      "income": 75451,
+      "income_moe": null
+    },
+    {
+      "id": "county:22005",
+      "name": "Ascension Parish, LA",
+      "url": "/counties/la-ascension-parish.html",
+      "geo_id": "0500000US22005",
+      "value": 306153,
+      "income": 91549,
+      "income_moe": 5417
+    }
+  ]
+}

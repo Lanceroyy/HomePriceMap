@@ -8,6 +8,30 @@ const source = fs.readFileSync(path.join(__dirname, "..", "js", "common.js"), "u
 const context = { document: { addEventListener() {} } };
 vm.runInNewContext(source, context);
 
+test("each eligible offer identifies its commission next to the sponsored link", () => {
+  for (const track of ["search", "map_click", "deep_link", undefined]) {
+    const card = {};
+    const place = { title: "Example, LA", value: 300000, yoy: 0, track };
+    context.showInfo(card, place);
+    assert.match(card.innerHTML, /may earn a commission if you buy plans from Architectural Designs/);
+    assert.match(card.innerHTML, /id="offerDisclosure"[^>]*>[^<]+<\/p>\s*<a [^>]*data-affiliate="house-plans"/);
+    assert.match(card.innerHTML, /aria-describedby="offerDisclosure"/);
+    assert.match(card.innerHTML, /target="_blank" rel="noopener sponsored"/);
+    assert.equal((card.innerHTML.match(/may earn a commission/g) || []).length, 1);
+    for (const value of [300001, null]) {
+      context.showInfo(card, { ...place, value });
+      assert.doesNotMatch(card.innerHTML, /offerDisclosure|mortgage-cta/);
+    }
+    if (!track) continue;
+    context.showInfo(card, { ...place, income: { median_household_income: 80000 } });
+    assert.match(card.innerHTML, /may earn a commission if you submit a request/);
+    assert.match(card.innerHTML, /id="offerDisclosure"[^>]*>[^<]+<\/p>\s*<a [^>]*data-affiliate="mortgage"/);
+    assert.match(card.innerHTML, /aria-describedby="offerDisclosure"/);
+    assert.match(card.innerHTML, /target="_top" rel="sponsored"/);
+    assert.doesNotMatch(card.innerHTML, /house-plans/);
+  }
+});
+
 test("each deliberate map selection starts at the top of a scrolled details card", () => {
   for (const track of ["search", "map_click", "deep_link"]) {
     const card = { innerHTML: "", scrollTop: 192 };

@@ -13,6 +13,7 @@
   const limitMessage = document.getElementById("comparisonLimit");
   const copyButton = document.getElementById("copyComparison");
   const copyStatus = document.getElementById("copyStatus");
+  const summary = document.getElementById("comparisonSummary");
 
   function formatMoney(value) {
     return value == null ? "n/a" : `$${Math.round(value).toLocaleString()}`;
@@ -96,7 +97,8 @@
     if (place.population != null) {
       metrics.appendChild(metric("Population", Math.round(place.population).toLocaleString(), "FBI reporting population"));
     } else if (place.population_covered != null) {
-      metrics.appendChild(metric("Crime coverage", Math.round(place.population_covered).toLocaleString(), `${place.cities_matched || 0} reporting cities`));
+      const count = place.cities_matched || 0;
+      metrics.appendChild(metric("Crime coverage", Math.round(place.population_covered).toLocaleString(), `${count} reporting ${count === 1 ? "city" : "cities"}`));
     }
 
     const remove = document.createElement("button");
@@ -110,8 +112,31 @@
     return article;
   }
 
+  function period(place) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(place.as_of)) return null;
+    const date = new Date(place.as_of);
+    if (!Number.isFinite(date.getTime()) || !date.toISOString().startsWith(place.as_of)) return null;
+    return date.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  }
+
+  function valueGap() {
+    if (selected.length < 2 || !selected.every(place => Number.isFinite(place.value))) return "";
+    // A place can lag the latest Zillow release. Don't present that as a local price gap.
+    const month = period(selected[0]);
+    if (!month || !selected.every(place => period(place) === month)) {
+      return "No dollar comparison: these values don't all have dates in the same month.";
+    }
+    const sorted = [...selected].sort((a, b) => a.value - b.value);
+    const low = sorted[0], high = sorted[sorted.length - 1];
+    const gap = Math.round(high.value) - Math.round(low.value);
+    if (!gap) return `${month}: All selected places have the same typical home value.`;
+    return `${month}: The typical home value in ${low.name}, ${low.state} was ${formatMoney(gap)} lower than in ${high.name}, ${high.state}.`;
+  }
+
   function render() {
     copyStatus.textContent = "";
+    summary.textContent = valueGap();
+    summary.hidden = !summary.textContent;
     grid.replaceChildren(...selected.map(makeCard));
     emptyState.hidden = selected.length !== 0;
     grid.hidden = selected.length === 0;

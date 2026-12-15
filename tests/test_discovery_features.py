@@ -12,6 +12,7 @@ MAINTAINED_PAGES = (
     "cities.html",
     "contact.html",
     "counties.html",
+    "gonzales-vs-ascension-parish-home-values.html",
     "home-price-trends-by-state-2026.html",
     "los-angeles-county-home-price-gaps.html",
     "index.html",
@@ -26,6 +27,21 @@ BUILDERS = (
 
 
 class DiscoveryFeatureTests(unittest.TestCase):
+    def test_comparison_entry_describes_the_tool_and_offers_maps_and_examples(self):
+        html = (ROOT / "compare.html").read_text(encoding="utf-8")
+        title = "Compare Home Prices by City and County | HomePriceMap"
+        self.assertIn(f"<title>{title}</title>", html)
+        self.assertIn(f'property="og:title" content="{title}"', html)
+        self.assertIn("<h1>Compare home prices by city and county</h1>", html)
+        self.assertEqual(1, html.count("<h1>"))
+        self.assertIn("typical home values", html)
+        self.assertIn("up to three", html)
+        main = html.split("<main", 1)[1].split("</main>", 1)[0]
+        for page in ("cities.html", "counties.html", "gonzales-vs-ascension-parish-home-values.html"):
+            self.assertIn(f'href="{page}"', main)
+        self.assertIn('href="#places=city%3Ala-gonzales,county%3A22005"', main)
+        self.assertIn("monthly", html)
+
     def test_ga4_uses_production_only_shared_loader(self):
         for relative in MAINTAINED_PAGES + ("compare.html",) + BUILDERS:
             text = (ROOT / relative).read_text(encoding="utf-8")
