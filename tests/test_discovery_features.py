@@ -15,6 +15,7 @@ MAINTAINED_PAGES = (
     "gonzales-vs-ascension-parish-home-values.html",
     "home-price-trends-by-state-2026.html",
     "los-angeles-county-home-price-gaps.html",
+    "mortgage-under-1500.html",
     "index.html",
     "methodology.html",
     "privacy-policy.html",
@@ -27,6 +28,43 @@ BUILDERS = (
 
 
 class DiscoveryFeatureTests(unittest.TestCase):
+    def test_topbars_keep_a_home_link_when_mobile_hides_the_first_nav_item(self):
+        for relative in MAINTAINED_PAGES + ("compare.html", "404.html") + BUILDERS:
+            with self.subTest(page=relative):
+                html = (ROOT / relative).read_text(encoding="utf-8")
+                headers = re.findall(r'<header class="topbar">(.*?)</header>', html, re.S)
+                self.assertEqual(2 if relative == "scripts/state_pages_builder.py" else 1, len(headers))
+                for header in headers:
+                    before_nav = header.split("<nav", 1)[0]
+                    self.assertRegex(
+                        before_nav,
+                        r'<a\b(?=[^>]*class="brand")(?=[^>]*href="/")[^>]*>Home<span>Price</span>Map</a>',
+                    )
+
+    def test_maps_connect_their_coverage_notes_to_original_examples(self):
+        method = (ROOT / "methodology.html").read_text(encoding="utf-8")
+        for page, example, section in (
+            ("cities.html", "gonzales-vs-ascension-parish-home-values.html", "coverage"),
+            ("counties.html", "cheapest-counties-arent-the-most-affordable.html", "crime"),
+        ):
+            with self.subTest(page=page):
+                html = (ROOT / page).read_text(encoding="utf-8")
+                reading = html.split('<section class="content-section">', 1)[1].split("</section>", 1)[0]
+                self.assertIn(f'href="{example}"', reading)
+                self.assertTrue((ROOT / example).is_file())
+                self.assertIn(f'href="methodology.html#{section}"', reading)
+                self.assertIn(f'id="{section}"', method)
+
+    def test_coverage_and_update_notes_distinguish_published_data_from_daily_checks(self):
+        about = (ROOT / "about.html").read_text(encoding="utf-8").lower()
+        method = (ROOT / "methodology.html").read_text(encoding="utf-8").lower()
+        self.assertNotIn("every u.s. county", about)
+        self.assertNotIn("home values update daily", method)
+        self.assertIn("monthly", method)
+        self.assertIn("5,000", method)
+        self.assertIn("principal and interest", method)
+        self.assertIn('href="compare.html', method)
+
     def test_comparison_entry_describes_the_tool_and_offers_maps_and_examples(self):
         html = (ROOT / "compare.html").read_text(encoding="utf-8")
         title = "Compare Home Prices by City and County | HomePriceMap"

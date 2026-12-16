@@ -27,7 +27,7 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">Home<span>Price</span>Map</div>
+  <a class="brand" href="/" aria-label="HomePriceMap home">Home<span>Price</span>Map</a>
   <nav>
     <a href="/">Home</a>
     <a href="counties.html">Counties</a>
@@ -49,7 +49,7 @@
   </div>
 
   <div class="info-box" id="infoBox">
-    <div class="placeholder">Click a marker to see its median home value.</div>
+    <div class="placeholder">Click a marker to see the city's typical home value.</div>
   </div>
 
   <div class="legend" id="legend"></div>
@@ -61,10 +61,13 @@
   <p>To see how home values compare with local incomes, <a href="compare.html">compare up to three cities or counties</a> side by side. You can also explore individual profiles for <a href="cities/ca-los-angeles.html">Los Angeles, CA</a> and <a href="cities/ga-canton.html">Canton, GA</a>.</p>
 
   <h2 class="subheading">Data source and methodology</h2>
-  <p>Home values come from the Zillow Home Value Index (ZHVI). We check daily for new monthly data. City coordinates are matched against the U.S. Census Bureau's Gazetteer place files. Crime statistics are sourced directly from the FBI's Uniform Crime Reporting Program's "Offenses Known to Law Enforcement by City" table, reflecting crimes reported by that city's own police department.</p>
+  <p>Each marker pairs a Zillow home value with coordinates from the Census Gazetteer. We check daily for new monthly values. A city can have a marker even if we can't match it to a police department or Census income record.</p>
 
-  <h2 class="subheading">Why some cities don't show a marker or crime data</h2>
-  <p>Not every city or town in the country is covered. Zillow's ZHVI only publishes estimates for places with enough recorded home sales to be statistically reliable, and the FBI only reports crime data for agencies that submitted a complete year of records. Smaller towns, especially ones without their own police department, are the most likely to be missing one or both figures — that's a gap in the underlying public data, not an error on this site.</p>
+  <h2 class="subheading">Why doesn't every marker have a profile?</h2>
+  <p>A full profile requires a home value and a matching FBI crime report covering at least 5,000 residents. We leave out income when we can't reliably match the Census place. <a href="methodology.html#coverage">How we match places</a>.</p>
+
+  <h2 class="subheading">A city and its county can tell different stories</h2>
+  <p>In October 2026, a typical home in Gonzales, Louisiana, was worth less than the benchmark for Ascension Parish, but it took more years of local income to buy. See <a href="gonzales-vs-ascension-parish-home-values.html">how the comparison changes when you hold income constant</a>.</p>
 </section>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

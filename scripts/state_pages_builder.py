@@ -151,7 +151,7 @@ STATE_PAGE_TEMPLATE = """<!DOCTYPE html>
 <body>
 
 <header class="topbar">
-  <div class="brand">Home<span>Price</span>Map</div>
+  <a class="brand" href="/" aria-label="HomePriceMap home">Home<span>Price</span>Map</a>
   <nav>
     <a href="/">Home</a>
     <a href="../counties.html">Counties</a>
@@ -748,7 +748,7 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 <body>
 
 <header class="topbar">
-  <div class="brand">Home<span>Price</span>Map</div>
+  <a class="brand" href="/" aria-label="HomePriceMap home">Home<span>Price</span>Map</a>
   <nav>
     <a href="/">Home</a>
     <a href="counties.html">Counties</a>
@@ -832,6 +832,7 @@ def build_sitemap(state_urls, county_data):
         SITE_URL + "/home-price-trends-by-state-2026.html",
         SITE_URL + "/los-angeles-county-home-price-gaps.html",
         SITE_URL + "/gonzales-vs-ascension-parish-home-values.html",
+        SITE_URL + "/mortgage-under-1500.html",
     ]
     all_urls = static_urls + county_urls + city_urls + state_urls
     provenance = PageProvenance(ROOT)

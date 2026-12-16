@@ -55,8 +55,9 @@ function setupMortgage(section, profile) {
   const results = tool.querySelector(".payment-results");
   const offer = tool.querySelector(".payment-offer");
   let places = [];
+  let countedUse = false;
 
-  function update() {
+  function update(fromInput = false) {
     offer.hidden = true;
     const errors = [
       [price, "Enter a whole-dollar home price from $1 to $999,999,999."],
@@ -90,6 +91,12 @@ function setupMortgage(section, profile) {
       row.append(text, figure, detail);
       results.appendChild(row);
     });
+    // The page path already identifies the surface. Never send the inputs or
+    // results, and don't count presets, resets or every extra keystroke.
+    if (fromInput && !countedUse && typeof trackEvent === "function") {
+      countedUse = true;
+      trackEvent("calculator_use", {});
+    }
     if (profile && section.dataset.eligible === "true" && estimates[0].principal > 0) {
       showProfileOffer();
     }
@@ -111,7 +118,7 @@ function setupMortgage(section, profile) {
     offer.hidden = !offer.firstElementChild;
   }
 
-  tool.addEventListener("input", update);
+  tool.addEventListener("input", () => update(true));
   tool.querySelector(".payment-reset").addEventListener("click", () => {
     if (price) price.value = price.defaultValue;
     down.value = down.defaultValue;

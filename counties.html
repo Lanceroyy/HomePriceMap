@@ -27,7 +27,7 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">Home<span>Price</span>Map</div>
+  <a class="brand" href="/" aria-label="HomePriceMap home">Home<span>Price</span>Map</a>
   <nav>
     <a href="/">Home</a>
     <a href="counties.html" class="active">Counties</a>
@@ -49,7 +49,7 @@
   </div>
 
   <div class="info-box" id="infoBox">
-    <div class="placeholder">Hover or click a county to see its median home value.</div>
+    <div class="placeholder">Hover or click a county to see its typical home value.</div>
   </div>
 
   <div class="legend" id="legend"></div>
@@ -60,10 +60,11 @@
   <p>Search for a county and state, such as Cook County, IL, or select a county on the map. The details panel shows Zillow's typical home value and the year-over-year change where available. Follow the county profile link for monthly price history, local household income, and reported crime data where available.</p>
 
   <h2 class="subheading">Data source and methodology</h2>
-  <p>Home price figures are pulled directly from Zillow Research's public ZHVI dataset via an automated job that runs daily, so the numbers here stay current with Zillow's own monthly releases. County boundaries are rendered from the U.S. Census Bureau's TIGER/Line geographic data via the open-source us-atlas project. Crime figures are sourced from the FBI's Uniform Crime Reporting Program and are shown as a population-weighted average of that county's reporting cities, since the FBI's own county-level table excludes crimes handled by any city police department within the county.</p>
+  <p>We check daily for new monthly estimates from the Zillow Home Value Index. County boundaries come from the Census Bureau via U.S. Atlas. The crime rates describe reporting cities, not every resident in the county. <a href="methodology.html#crime">How we calculate county rates</a>.</p>
 
   <h2 class="subheading">Reading the map</h2>
   <p>Darker colors indicate lower home values; brighter colors indicate higher ones. Slate gray marks counties without a Zillow value in the current dataset.</p>
+  <p>The colors don't account for local pay. In June 2026, homes in Owsley County, Kentucky, were worth far less than those in Fairfax County, Virginia, yet their values were higher relative to local income. See <a href="cheapest-counties-arent-the-most-affordable.html">why the cheaper county had the higher price-to-income ratio</a>.</p>
 </section>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

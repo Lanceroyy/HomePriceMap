@@ -98,6 +98,8 @@ async function countyMapFixture(url = "https://homepricemap.us/counties.html") {
   const elements = Object.fromEntries(["infoBox", "legend", "searchBox", "countyList"].map(id => [
     id, { innerHTML: "", value: "", handlers: {}, addEventListener(event, handler) { this.handlers[event] = handler; } },
   ]));
+  const page = fs.readFileSync(path.join(__dirname, "..", "counties.html"), "utf8");
+  elements.infoBox.innerHTML = page.match(/<div class="placeholder">[^<]+<\/div>/)[0];
   const records = {
     "17031": { name: "Cook County", state: "IL", value: 400000, yoy_pct: 1 },
     "06037": { name: "Los Angeles County", state: "CA", value: 800000, yoy_pct: -1 },
@@ -208,9 +210,11 @@ test("unknown or blank county searches do not navigate or record a selection", a
 
 test("a county map click still toggles a locked county off after search", async () => {
   const app = await countyMapFixture();
+  const prompt = app.elements.infoBox.innerHTML;
+  assert.match(prompt, /typical home value/);
   app.search("Cook County, IL");
   app.click("17031");
-  assert.match(app.elements.infoBox.innerHTML, /Hover or click a county/);
+  assert.equal(app.elements.infoBox.innerHTML, prompt);
   assert.equal(app.window.location.hash, "");
   assert.equal(app.layers["17031"].style.color, "#0f1419");
   assert.equal(app.selections.length, 1);

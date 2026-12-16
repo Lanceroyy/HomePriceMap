@@ -696,6 +696,42 @@ header.topbar nav a.active { color: var(--text); }
 .analysis-price-county { border-top: 1px dashed var(--text-dim); padding-top: 12px; }
 .analysis-price-county .analysis-price-bar { background: var(--text-dim); }
 .analysis-snapshot { color: var(--text-dim); font-size: 13px; }
+.content-section.payment-study h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.12; }
+.content-section.payment-study > h2 { margin-top: 32px; }
+.payment-study > p:not(.eyebrow) { font-size: 16px; color: var(--text); }
+.payment-study > p.study-lead:not(.eyebrow) { font-size: 18px; }
+.payment-study a { text-decoration: underline; text-underline-offset: 3px; }
+.study-tool { margin-top: 24px; }
+.payment-study .study-tool h2 { margin: 0 0 6px; }
+.payment-study .payment-fields label { min-width: 0; }
+header.topbar a.brand { color: var(--text); }
+.study-tool .payment-fields { grid-template-columns: 1fr 1.35fr 1fr; }
+.study-result {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0 12px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#studyPayment { color: var(--accent-2); font-size: 23px; }
+#studyPrice { color: var(--text-dim); }
+.study-table {
+  width: 100%;
+  margin: 20px 0;
+  font-size: 15px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.study-table caption { text-align: left; font-weight: 600; }
+.study-table :is(td, th) { text-align: right; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.study-table th:first-child { text-align: left; }
+@media (max-width: 610px) {
+  .study-tool .payment-fields { grid-template-columns: minmax(0, 1fr); }
+  .study-table { font-size: 14px; }
+}
 @media (max-width: 500px) {
   .analysis-price-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
   .analysis-price-track { grid-column: 1 / -1; grid-row: 2; }

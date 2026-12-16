@@ -155,7 +155,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <body>
 
 <header class="topbar">
-  <div class="brand">Home<span>Price</span>Map</div>
+  <a class="brand" href="/" aria-label="HomePriceMap home">Home<span>Price</span>Map</a>
   <nav>
     <a href="/">Home</a>
     <a href="../counties.html">Counties</a>

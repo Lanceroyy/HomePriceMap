@@ -108,9 +108,8 @@ test("profile events are once per render, never include edits, and reset clears 
   assert.equal(ui.results.children.length, 0);
   ui.change("Rate", "0");
   assert.equal(ui.offer.hidden, false);
-  assert.equal(ui.events.length, 1);
-  assert.equal(ui.events[0][0], "affiliate_cta_view");
-  assert.equal(ui.events[0][1].affiliate_placement, "countyprofile");
+  assert.deepEqual(ui.events.map(([name]) => name), ["calculator_use", "affiliate_cta_view"]);
+  assert.equal(ui.events[1][1].affiliate_placement, "countyprofile");
   assert.doesNotMatch(JSON.stringify([ui.events, ui.offer.html]), /451231|351927|5\.875|12\.75/);
   ui.handlers.reset();
   assert.equal(ui.controls["#paymentPrice"].value, "351927");
@@ -126,7 +125,7 @@ test("missing income, disabled lender, and comparison never cause a substitute o
     ui.change("Rate", "6");
     assert.equal(ui.results.children.length, 1);
     assert.equal(ui.offer.hidden, true);
-    assert.equal(ui.events.length, 0);
+    assert.deepEqual(ui.events.map(([name]) => name), ["calculator_use"]);
   }
   const compare = calculator(false, false);
   assert.equal(compare.controls.jump, undefined);
@@ -140,5 +139,22 @@ test("missing income, disabled lender, and comparison never cause a substitute o
   compare.app.window.updateMortgageComparison([]);
   assert.equal(compare.section.hidden, true);
   assert.equal(compare.offer.hidden, true);
-  assert.equal(compare.events.length, 0);
+  assert.equal(JSON.stringify(compare.events), '[["calculator_use",{}]]');
+});
+
+test("calculator_use counts only the first valid edit, without financial values or identifiers", () => {
+  const ui = calculator(false);
+  ui.change("Price", "0");
+  ui.change("Rate", "8");
+  ui.handlers.reset();
+  assert.deepEqual(ui.events, []);
+  ui.change("Rate", "5.875");
+  ui.change("Price", "314827");
+  ui.handlers.reset();
+  ui.change("Rate", "0");
+  assert.equal(JSON.stringify(ui.events), '[["calculator_use",{}]]');
+  const blocked = calculator(false);
+  blocked.app.gtag = () => { throw Error("blocked"); };
+  blocked.change("Rate", "6");
+  assert.equal(blocked.results.children.length, 1);
 });

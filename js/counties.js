@@ -24,7 +24,8 @@ let incomeByFips = {};
 // clicking the locked county again unlocks it and goes back to hover-preview.
 let selectedFips = null;
 let selectedLyr = null;
-const PLACEHOLDER_HTML = '<div class="placeholder">Hover or click a county to see its median home value.</div>';
+// Restore the same hint visitors saw before selection, even when its wording changes.
+const PLACEHOLDER_HTML = infoBox.innerHTML;
 
 function countyProfileUrl(rec) {
   return `counties/${rec.state.toLowerCase()}-${slugifyRegion(rec.name)}.html`;

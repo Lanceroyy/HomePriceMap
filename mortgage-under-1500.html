@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/js/analytics-loader.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where a Mortgage Is Under $1,500 a Month by County | HomePriceMap</title>
+<meta name="description" content="Check 3,107 U.S. counties using October 2026 home values. Compare monthly principal and interest at different rates with 20% down on a 30-year loan.">
+<link rel="canonical" href="https://homepricemap.us/mortgage-under-1500.html">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://homepricemap.us/mortgage-under-1500.html">
+<meta property="og:title" content="Where a Mortgage Is Under $1,500 a Month by County">
+<meta property="og:description" content="Check 3,107 U.S. counties using October 2026 home values. Compare monthly principal and interest at different rates with 20% down on a 30-year loan.">
+<meta property="og:image" content="https://homepricemap.us/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Where a Mortgage Is Under $1,500 a Month by County">
+<meta name="twitter:description" content="Check 3,107 U.S. counties using October 2026 home values. Compare monthly principal and interest at different rates with 20% down on a 30-year loan.">
+<meta name="twitter:image" content="https://homepricemap.us/assets/og-image.jpg">
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t)d.setAttribute("data-theme",t);}catch(e){}function cur(){return d.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}function label(){var b=document.querySelector(".theme-toggle");if(b)b.textContent=cur()==="dark"?"Light":"Dark";}window.toggleTheme=function(){var n=cur()==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n);}catch(e){}label();};document.addEventListener("DOMContentLoaded",label);})();</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="HomePriceMap home">Home<span>Price</span>Map</a>
+  <nav aria-label="Main navigation">
+    <a href="/">Home</a>
+    <a href="/counties.html">Counties</a>
+    <a href="/cities.html">Cities</a>
+    <a href="/states.html">States</a>
+    <a href="/compare.html">Compare</a>
+    <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle dark mode">Dark</button>
+  </nav>
+</header>
+
+<main class="content-section payment-study">
+  <p class="eyebrow">U.S. housing &middot; October 2026 data</p>
+  <h1>Where would a mortgage payment come in under $1,500 a month?</h1>
+  <p class="study-lead">I ran the same loan against typical home values in 3,107 U.S. counties. <strong>2,281 came in under $1,500</strong> for monthly principal and interest. Raise the rate from 6% to 7%, and 217 counties drop out.</p>
+  <p>My starting point was a <strong>30-year fixed loan at 6% with 20% down</strong>. That’s an example, not a rate quote. It leaves out property taxes, homeowners and mortgage insurance, HOA dues, maintenance and closing costs.</p>
+
+  <section class="payment-tool study-tool" aria-labelledby="studyHeading">
+    <h2 id="studyHeading">Check your county</h2>
+    <p>October 2026 home values · 20% down · 30 years</p>
+    <p id="studyFallback">The examples below work without the interactive tool. You can also <a href="/data/analysis/mortgage-under-1500-2026-10.json">download the county values</a>.</p>
+    <div id="studyControls" hidden>
+      <div class="payment-fields">
+        <label>State<select id="studyState"></select></label>
+        <label>County or equivalent<select id="studyCounty"></select></label>
+        <label>Fixed interest rate<select id="studyRate">
+          <option value="5">5%</option><option value="5.5">5.5%</option>
+          <option value="6" selected>6%</option><option value="6.5">6.5%</option>
+          <option value="7">7%</option><option value="7.5">7.5%</option><option value="8">8%</option>
+        </select></label>
+      </div>
+      <div class="study-result" role="status" aria-atomic="true">
+        <strong id="studyPayment"></strong>
+        <span id="studyGap"></span>
+        <span id="studyPrice"></span>
+        <span id="studyCount"></span>
+      </div>
+      <a id="studyProfile"></a>
+    </div>
+  </section>
+
+  <h2>Three Texas counties, three different answers</h2>
+  <p>At 6%, the highest whole-dollar price that fit was <strong>$312,734</strong>. I wanted to see what that looked like in actual counties, so I started with Dallas and Tarrant. Then I added Harris to see which payment would still fit at 7%.</p>
+  <table class="study-table">
+    <caption>Monthly principal and interest with 20% down</caption>
+    <thead><tr><th scope="col">County, TX</th><th scope="col">At 6%</th><th scope="col">At 7%</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="/counties/tx-harris-county.html">Harris</a></th><td>$1,317.38</td><td>$1,461.85</td></tr>
+      <tr><th scope="row"><a href="/counties/tx-dallas-county.html">Dallas</a></th><td>$1,452.77</td><td>$1,612.10</td></tr>
+      <tr><th scope="row"><a href="/counties/tx-tarrant-county.html">Tarrant</a></th><td>$1,520.13</td><td>$1,686.84</td></tr>
+    </tbody>
+  </table>
+  <p>Dallas made the cut at 6%, but it left just $47.23 a month for everything else. It also took $60,577.60 up front for the down payment on a $302,888 home. That cash requirement is easy to miss when you start with a monthly number.</p>
+  <p><a href="/compare.html#places=county%3A48201,county%3A48113,county%3A48439">Compare the latest values for all three counties with your own loan terms &rarr;</a></p>
+
+  <h2>How much does a single percentage point change?</h2>
+  <figure class="analysis-chart" aria-labelledby="studyChart">
+    <figcaption id="studyChart">Counties below $1,500 in principal and interest, out of 3,107</figcaption>
+    <div class="analysis-price-row">
+      <span>5% fixed</span>
+      <span class="analysis-price-track" aria-hidden="true"><span class="analysis-price-bar" style="width:79.88%"></span></span>
+      <span class="analysis-price-value">2,482 (79.9%)</span>
+    </div>
+    <div class="analysis-price-row">
+      <span>6% fixed</span>
+      <span class="analysis-price-track" aria-hidden="true"><span class="analysis-price-bar" style="width:73.41%"></span></span>
+      <span class="analysis-price-value">2,281 (73.4%)</span>
+    </div>
+    <div class="analysis-price-row">
+      <span>7% fixed</span>
+      <span class="analysis-price-track" aria-hidden="true"><span class="analysis-price-bar" style="width:66.43%"></span></span>
+      <span class="analysis-price-value">2,064 (66.4%)</span>
+    </div>
+    <p class="field-help">Each bar runs from zero to all counties in the study. Only the interest rate changes.</p>
+  </figure>
+  <p>The national figure hides some big differences. At 6%, the count was 77 of 88 in Ohio, 207 of 248 in Texas and 5 of 58 in California. These are counties with data, not the share of homes for sale or the share of residents who can afford one.</p>
+
+  <h2>Why I wouldn’t draw a hard line at $1,500</h2>
+  <p>The closest county above the line was <a href="/counties/wi-racine-county.html">Racine County, Wisconsin</a>, at <strong>$1,500.05</strong>. Just below it was <a href="/counties/ne-seward-county.html">Seward County, Nebraska</a>, at <strong>$1,499.31</strong>. A difference of 74 cents puts them on opposite sides of the chart. It tells me very little about which would cost less to live in.</p>
+  <p>So I tried a different question. If $1,500 were my entire monthly budget and I reserved $300 for other expenses, how often would the loan payment fall below $1,200? At 6%, the answer fell to <strong>1,793 counties</strong>. That’s 488 fewer than in the first calculation. The $300 is an illustration, not an estimate of any county’s tax or insurance bill.</p>
+
+  <h2>What I counted</h2>
+  <p>I used the October 2026 <a href="https://www.zillow.com/research/data/">Zillow Home Value Index</a> for each county or county equivalent with a published HomePriceMap value. I counted each once, regardless of population. The index estimates a typical value, not a listing, a sale price or a promise that a home is available at that price.</p>
+  <p>I treated the whole-dollar value as the purchase price, borrowed 80% and calculated 360 equal monthly payments. I compared the unrounded amounts with the limit before rounding to cents for display. The calculator here holds October values fixed; linked profiles and the comparison tool update with the live data.</p>
+  <p><a href="/data/analysis/mortgage-under-1500-2026-10.json">Download the study data (JSON)</a> &middot; <a href="/methodology.html">Our methodology</a> &middot; <a href="https://www.consumerfinance.gov/ask-cfpb/on-a-mortgage-whats-the-difference-between-my-principal-and-interest-payment-and-my-total-monthly-payment-en-1941/">What a total mortgage payment includes (CFPB)</a></p>
+</main>
+
+<footer class="site-footer">
+  Not affiliated with or endorsed by Zillow.
+  &middot; <a href="/about.html">About</a>
+  &middot; <a href="/methodology.html">Data &amp; Methodology</a>
+  &middot; <a href="/contact.html">Contact</a>
+  &middot; <a href="/privacy-policy.html">Privacy Policy</a>
+</footer>
+<script src="/js/mortgage.js"></script>
+<script src="/js/payment-research.js"></script>
+</body>
+</html>
