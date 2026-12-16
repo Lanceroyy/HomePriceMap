@@ -420,6 +420,85 @@ header.topbar nav a.active { color: var(--text); }
 .comparison-remove:hover { border-color: var(--warn); color: var(--warn); }
 .comparison-method { padding-top: 28px; }
 
+/* Shared payment workspace. Keep the assumptions above the result so the
+   same rate always applies to every row of a comparison. */
+.mortgage-section {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 0 20px;
+  scroll-margin-top: 24px;
+  overflow-wrap: anywhere;
+}
+.mortgage-section h2 { margin: 0 0 8px; font-size: 24px; }
+.mortgage-section > p { margin: 0 0 16px; color: var(--text-dim); line-height: 1.55; }
+.payment-tool {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: clamp(14px, 3vw, 24px);
+  border-radius: var(--radius);
+}
+.payment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+#comparisonMortgage .payment-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.payment-fields label { font-weight: 600; font-size: 14px; }
+.payment-fields input,
+.payment-fields select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 9px;
+  border: 1px solid var(--text-dim);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px var(--font-body);
+}
+.payment-fields input::placeholder { color: var(--text-dim); opacity: 1; }
+.payment-fields :user-invalid { border-color: var(--warn); }
+.payment-tool :focus-visible, .payment-link:focus-visible,
+.mortgage-cta:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+.payment-summary, .payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+.payment-summary { margin-top: 20px; border-bottom: 1px solid var(--border); }
+.payment-summary h3 { margin: 0; font-size: 20px; }
+.payment-reset {
+  background: none;
+  border: 0;
+  padding: 10px 4px;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.payment-results { padding: 14px 0; font-size: 15px; line-height: 1.5; }
+.payment-row + .payment-row { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+.payment-row strong { font: 600 22px var(--font-mono); color: var(--accent-2); }
+.payment-row small { flex-basis: 100%; color: var(--text-dim); font-size: 13px; }
+#paymentNote { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.55; }
+.payment-offer { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--border); }
+.payment-offer .mortgage-disclosure { font-size: 14px; }
+.payment-offer .mortgage-cta { display: inline-block; font-size: 15px; padding: 12px 16px; }
+@media (max-width: 560px) {
+  #comparisonMortgage .payment-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #comparisonMortgage label:last-child { grid-column: 1 / -1; }
+  .payment-fields { gap: 12px; }
+  .payment-summary h3 { font-size: 18px; }
+}
+@media (max-width: 359px) {
+  .payment-fields, #comparisonMortgage .payment-fields { grid-template-columns: 1fr; }
+}
+
 /* ---------- Generated profile history ---------- */
 .history-section {
   max-width: 760px;
@@ -673,6 +752,9 @@ footer.site-footer {
   padding: 14px 16px;
   min-width: 220px;
   max-width: 300px;
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   backdrop-filter: blur(6px);
   font-size: 13px;
 }
@@ -785,19 +867,22 @@ footer.site-footer {
   text-decoration: none;
 }
 
+.payment-link { display: block; margin-top: 10px; font-weight: 600; text-decoration: underline; }
+.mortgage-context { font-weight: 600; margin: 10px 0 0; }
+.mortgage-context + .mortgage-disclosure { margin-top: 4px; }
 .mortgage-cta {
   display: block;
   margin-top: 12px;
   padding: 9px 12px;
   background: var(--accent);
-  color: #17140f;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 12.5px;
   text-align: center;
   border-radius: 6px;
   text-decoration: none;
 }
-.mortgage-cta:hover { background: var(--accent-hover); text-decoration: none; }
+.mortgage-cta:hover { background: var(--accent-hover); color: var(--on-accent); text-decoration: none; }
 
 .mortgage-disclosure {
   margin: 10px 0 0;
@@ -984,13 +1069,15 @@ footer.site-footer {
   }
   .panel h3 { font-size: 12px; margin-bottom: 6px; }
 
-  /* Right gap clears the collapsed legend sitting in the bottom corner. */
-  .info-box {
+  /* Phone cards span the map center horizontally. Keep that point and the
+     marker radius clear above the card even on short landscape screens. */
+  .map-wrap .info-box {
     left: 8px;
     right: 136px;
     bottom: 8px;
     min-width: 0;
     max-width: none;
+    max-height: calc(50% - 28px);
     padding: 12px 14px;
   }
   .info-box .region-name { font-size: 15px; }
@@ -1058,14 +1145,8 @@ footer.site-footer {
   header.topbar .brand { font-size: 14px; }
   header.topbar nav a { margin-left: 7px; font-size: 11.5px; }
 
-  /* Use the width recovered from the relocated legend. The max-height only
-     matters on unusually short phones; the panel then scrolls internally. */
-  .info-box {
-    right: 8px;
-    max-height: calc(100vh - 270px);
-    max-height: calc(100dvh - 270px);
-    overflow-y: auto;
-  }
+  /* Use the width recovered from the relocated legend. */
+  .map-wrap .info-box { right: 8px; }
   .legend {
     top: 174px;
     bottom: auto;

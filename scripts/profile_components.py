@@ -9,6 +9,27 @@ def _money(value):
     return "${:,.0f}".format(value)
 
 
+def render_mortgage_section(name, state, value, region_type, income):
+    """Seed from the local value, never from a visitor's budget or a stored ratio."""
+    if (not isinstance(value, (float, int)) or isinstance(value, bool)
+            or not math.isfinite(value) or round(value) <= 0):
+        return ""
+    # Missing/ambiguous income must not prevent a payment calculation. Keep
+    # the optional lender offer subject to the same income gate as the maps.
+    annual = (income or {}).get("median_household_income")
+    eligible = (isinstance(annual, (float, int)) and not isinstance(annual, bool)
+                and math.isfinite(annual) and annual > 0)
+    label = escape(f"{name}, {state}")
+    return f"""
+<section id="mortgage-calculator" class="mortgage-section" aria-labelledby="paymentHeading"
+         data-region="{label}" data-region-type="{escape(region_type)}" data-price="{round(value)}"
+         data-eligible="{str(eligible).lower()}">
+  <h2 id="paymentHeading">Mortgage calculator for {label}</h2>
+  <p>Start with the local typical home value of {_money(value)}, or enter a different price.</p>
+  <div class="payment-tool"><noscript>Enable JavaScript to calculate a monthly payment.</noscript></div>
+</section>"""
+
+
 def _month_label(iso_date):
     parsed = date.fromisoformat(iso_date)
     return parsed.strftime("%b %Y")

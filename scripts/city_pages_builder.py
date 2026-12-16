@@ -38,7 +38,7 @@ from urllib.parse import quote_plus
 from city_identity import city_candidates_by_key, match_city_source, safe_city_history
 from profile_components import (
     load_history_series, prune_stale_html, render_history_section,
-    render_data_freshness, source_period_label,
+    render_data_freshness, render_mortgage_section, source_period_label,
 )
 from page_provenance import PageProvenance
 
@@ -203,6 +203,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
 {income_section}
 
+{mortgage_section}
+
 {crime_section}
 
 {faq_section}
@@ -218,6 +220,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   &middot; <a href="../privacy-policy.html">Privacy Policy</a>
 </footer>
 
+<script src="../js/common.js"></script>
+<script src="../js/mortgage.js"></script>
 </body>
 </html>
 """
@@ -640,6 +644,7 @@ def build():
                 ),
                 targeted_context_section=targeted_context_section(c, income_rec, county_rec),
                 income_section=income_section(name, value, income_rec),
+                mortgage_section=render_mortgage_section(name, state, value, "city", income_rec),
                 crime_section=crime_section(name, cr, national_violent),
                 faq_section=faq_section(
                                         name, state, value, yoy, income_rec, cr,

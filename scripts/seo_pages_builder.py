@@ -22,7 +22,10 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from profile_components import load_history_series, prune_stale_html, render_history_section, render_data_freshness
+from profile_components import (
+    load_history_series, prune_stale_html, render_history_section,
+    render_data_freshness, render_mortgage_section,
+)
 from page_provenance import PageProvenance
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -174,6 +177,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
 {affordability_section}
 
+{mortgage_section}
+
 {crime_section}
 
 {faq_section}
@@ -191,6 +196,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   &middot; <a href="../privacy-policy.html">Privacy Policy</a>
 </footer>
 
+<script src="../js/common.js"></script>
+<script src="../js/mortgage.js"></script>
 </body>
 </html>
 """
@@ -623,6 +630,7 @@ def build_pages(county_data, crime_data=None, income_data=None):
                 history.get(fips, []), "{}, {}".format(name, state)
             ),
             affordability_section=aff_html,
+            mortgage_section=render_mortgage_section(name, state, value, "county", income_rec),
             crime_section=crime_html,
             faq_section=faq_html,
             city_section=city_html,

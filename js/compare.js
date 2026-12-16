@@ -119,13 +119,19 @@
     return date.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   }
 
-  function valueGap() {
+  function sameMonth() {
+    if (selected.length < 2 || !selected.every(place => Number.isFinite(place.value))) return false;
+    const month = period(selected[0]);
+    return !!month && selected.every(place => period(place) === month);
+  }
+
+  function valueGap(comparable) {
     if (selected.length < 2 || !selected.every(place => Number.isFinite(place.value))) return "";
     // A place can lag the latest Zillow release. Don't present that as a local price gap.
-    const month = period(selected[0]);
-    if (!month || !selected.every(place => period(place) === month)) {
+    if (!comparable) {
       return "No dollar comparison: these values don't all have dates in the same month.";
     }
+    const month = period(selected[0]);
     const sorted = [...selected].sort((a, b) => a.value - b.value);
     const low = sorted[0], high = sorted[sorted.length - 1];
     const gap = Math.round(high.value) - Math.round(low.value);
@@ -135,8 +141,10 @@
 
   function render() {
     copyStatus.textContent = "";
-    summary.textContent = valueGap();
+    const comparable = sameMonth();
+    summary.textContent = valueGap(comparable);
     summary.hidden = !summary.textContent;
+    if (window.updateMortgageComparison) window.updateMortgageComparison(comparable ? selected : []);
     grid.replaceChildren(...selected.map(makeCard));
     emptyState.hidden = selected.length !== 0;
     grid.hidden = selected.length === 0;

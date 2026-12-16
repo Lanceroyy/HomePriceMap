@@ -21,9 +21,10 @@ document.addEventListener("click", function (e) {
   if (cta) {
     trackEvent("affiliate_click", {
       affiliate: cta.dataset.affiliate || "unknown",
+      affiliate_placement: cta.dataset.placement || "other",
       region: cta.dataset.region || "",
       region_type: cta.dataset.regionType || "",
-      region_value: Number(cta.dataset.value) || 0,
+      ...(cta.dataset.value ? { region_value: Number(cta.dataset.value) } : {}),
       selection_method: cta.dataset.selectionMethod || "preview",
     });
     return;
@@ -119,9 +120,16 @@ const PRICE_BREAKS = [150000, 200000, 260000, 340000, 460000, 650000, 1000000];
 const COLOR_RAMP = ["#440154", "#414487", "#2f6c8e", "#21918c", "#22a884", "#44bf70", "#7ad151", "#fde725"];
 
 // --- Mortgage Research Center affiliate CTA (via CJ) ---------------------
-// Keep the CJ tracking URL and supplied link text intact. Set the URL to
-// null to disable the placement if the creative or program terms change.
-const AFFILIATE_URL = "https://www.jdoqocy.com/click-101818616-17168355";
+// Click URLs from CJ's Get Code tool. Use the supplied text and URLs as-is,
+// including the fixed, non-personal placement IDs. Never append calculator
+// fields or visitor identifiers. Set AFFILIATE_URL to null to disable lending.
+const AFFILIATE_URL = {
+  citymap: "https://www.kqzyfj.com/click-101818616-17168355?sid=citymap",
+  countymap: "https://www.kqzyfj.com/click-101818616-17168355?sid=countymap",
+  cityprofile: "https://www.tkqlhce.com/click-101818616-17168355?sid=cityprofile",
+  countyprofile: "https://www.jdoqocy.com/click-101818616-17168355?sid=countyprofile",
+  other: "https://www.jdoqocy.com/click-101818616-17168355",
+};
 const AFFILIATE_LABEL = "Get Matched with a Top Home Loan Lender";
 
 // --- House-plans affiliate CTA (Architectural Designs, via CJ) -----------
@@ -130,21 +138,34 @@ const AFFILIATE_LABEL = "Get Matched with a Top Home Loan Lender";
 // someone looking at a cheap county, but not for someone looking at
 // Nantucket. Threshold is roughly the point where a meaningful majority of
 // U.S. counties fall below it (national county median is ~$234K).
-const HOUSEPLANS_URL = "https://www.anrdoezrs.net/click-101818616-15735175";
+const HOUSEPLANS_URL = {
+  citymap: "https://www.jdoqocy.com/click-101818616-15735175?sid=citymap",
+  countymap: "https://www.tkqlhce.com/click-101818616-15735175?sid=countymap",
+  other: "https://www.anrdoezrs.net/click-101818616-15735175",
+};
 const HOUSEPLANS_LABEL = "Building instead? Browse house plans";
 const HOUSEPLANS_MAX_VALUE = 300000;
 
-// data-* attributes feed the delegated click handler above, so each affiliate
-// click is attributed to the specific region and price that produced it.
+function affiliatePlacement(regionType, selectionMethod) {
+  if (regionType !== "city" && regionType !== "county") return "other";
+  return regionType + (selectionMethod === "calculator" ? "profile" : "map");
+}
+
 function affiliateCta(regionLabel, value, regionType, selectionMethod, showMortgage) {
-  const attrs = `aria-describedby="offerDisclosure" data-region="${escapeAttr(regionLabel)}" data-region-type="${escapeAttr(regionType)}" data-selection-method="${escapeAttr(selectionMethod || "preview")}" data-value="${value == null ? "" : Math.round(value)}"`;
-  if (showMortgage) {
-    return `<p id="offerDisclosure" class="mortgage-disclosure">Home Price Map may earn a commission if you submit a request through this link.</p>
-      <a class="mortgage-cta" data-affiliate="mortgage" ${attrs} href="${AFFILIATE_URL}" target="_top" rel="sponsored">${AFFILIATE_LABEL}</a>`;
+  const placement = affiliatePlacement(regionType, selectionMethod);
+  const profile = selectionMethod === "calculator";
+  const attrs = `aria-describedby="offerDisclosure" data-placement="${placement}" data-region="${escapeAttr(regionLabel)}" data-region-type="${escapeAttr(regionType)}" data-selection-method="${escapeAttr(selectionMethod || "preview")}"`
+    + (profile ? "" : ` data-value="${Math.round(value)}"`);
+  if (showMortgage && AFFILIATE_URL && AFFILIATE_URL[placement]) {
+    const context = profile ? "Want a lender’s quote for your own numbers?"
+      : `What rate could you get on a ${fmtMoney(value)} home?`;
+    return `<p class="mortgage-context">${context}</p>
+      <p id="offerDisclosure" class="mortgage-disclosure">HomePriceMap may earn a commission if you submit a request through Mortgage Research Center.</p>
+      <a class="mortgage-cta" data-affiliate="mortgage" ${attrs} href="${AFFILIATE_URL[placement]}" target="_top" rel="sponsored">${AFFILIATE_LABEL}</a>`;
   }
-  if (HOUSEPLANS_URL && value != null && value <= HOUSEPLANS_MAX_VALUE) {
+  if (!profile && HOUSEPLANS_URL && Number.isFinite(value) && value > 0 && value <= HOUSEPLANS_MAX_VALUE) {
     return `<p id="offerDisclosure" class="mortgage-disclosure">HomePriceMap may earn a commission if you buy plans from Architectural Designs through this link.</p>
-      <a class="mortgage-cta" data-affiliate="house-plans" ${attrs} href="${HOUSEPLANS_URL}" target="_blank" rel="noopener sponsored">${HOUSEPLANS_LABEL} &rarr;</a>`;
+      <a class="mortgage-cta" data-affiliate="house-plans" ${attrs} href="${HOUSEPLANS_URL[placement]}" target="_blank" rel="noopener sponsored">${HOUSEPLANS_LABEL} &rarr;</a>`;
   }
   return "";
 }
@@ -223,7 +244,7 @@ function fmtMoney(v) {
 // income figures refresh once a year -- a stored ratio would drift out of
 // date the moment Zillow publishes new numbers.
 function incomeBlock(income, value) {
-  if (!income || !income.median_household_income) return "";
+  if (!Number.isFinite(income?.median_household_income) || income.median_household_income <= 0) return "";
   const inc = income.median_household_income;
   const incLabel = income.top_coded ? fmtMoney(inc) + "+" : fmtMoney(inc);
 
@@ -308,13 +329,19 @@ function showInfo(el, { title, value, yoy, crime, income, track, regionType, pro
   const type = regionType || "region";
   const incomeHtml = incomeBlock(income, value);
   // Place the mortgage link below the figures for a deliberate selection.
-  const showMortgage = Boolean(AFFILIATE_URL && track && value != null && incomeHtml);
+  const priced = Number.isFinite(value) && value > 0;
+  const showMortgage = Boolean(AFFILIATE_URL && track && priced && incomeHtml);
   const ctaHtml = affiliateCta(title, value, type, track, showMortgage);
+  // Some city markers have no eligible profile. Don't point those visitors at
+  // a missing page or a different same-name city's calculator.
+  const calculator = track && priced && profileUrl
+    ? `<a class="payment-link" href="${escapeAttr(profileUrl)}#mortgage-calculator">Estimate monthly payment &rarr;</a>` : "";
   el.innerHTML = `
-    <div class="region-name">${title}</div>
+    <div class="region-name">${escapeAttr(title)}</div>
     <div class="region-value">${fmtMoney(value)}</div>
     <div class="region-yoy ${cls}">${fmtYoy(yoy)} year-over-year</div>
     ${incomeHtml}
+    ${calculator}
     ${showMortgage ? ctaHtml : ""}
     ${crimeBlock(crime)}
     ${regionActions(title, type, profileUrl, shareUrl, track)}
@@ -335,6 +362,7 @@ function showInfo(el, { title, value, yoy, crime, income, track, regionType, pro
     if (ctaHtml) {
       trackEvent("affiliate_cta_view", {
         affiliate: showMortgage ? "mortgage" : "house-plans",
+        affiliate_placement: affiliatePlacement(type, track),
         region: title,
         region_type: type,
         region_value: value == null ? 0 : Math.round(value),

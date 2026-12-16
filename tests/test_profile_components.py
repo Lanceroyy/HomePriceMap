@@ -15,7 +15,24 @@ from profile_components import (  # noqa: E402
     load_history_series,
     prune_stale_html,
     render_history_section,
+    render_mortgage_section,
 )
+
+
+class MortgageComponentTests(unittest.TestCase):
+    def test_local_seed_and_matched_income_gate(self):
+        for income in [None, {}, {"median_household_income": 0}, {"median_household_income": -1},
+                       {"median_household_income": 81000}]:
+            html = render_mortgage_section('Rock & "Roll" <County>', 'CA', 301000, 'county', income)
+            self.assertIn('Rock &amp; &quot;Roll&quot; &lt;County&gt;, CA', html)
+            self.assertIn('data-price="301000"', html)
+            self.assertEqual('data-eligible="true"' in html, bool(income and income['median_household_income'] > 0))
+            self.assertNotIn("81000", html)
+            self.assertNotIn("/click-", html)
+
+    def test_no_made_up_price(self):
+        for value in (None, 0, -1, math.nan, math.inf, True, "100000"):
+            self.assertEqual("", render_mortgage_section("Example", "AL", value, "city", None))
 
 
 class ProfileHistoryComponentTests(unittest.TestCase):

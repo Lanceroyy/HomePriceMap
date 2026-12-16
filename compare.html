@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Compare Home Prices by City and County | HomePriceMap</title>
-<meta name="description" content="Compare home prices in up to three U.S. cities or counties. See the dollar gap in typical home values, annual changes and prices relative to local incomes.">
+<meta name="description" content="Compare home prices and estimated monthly mortgage payments in up to three U.S. cities or counties. See price differences, annual changes and local incomes.">
 <link rel="canonical" href="https://homepricemap.us/compare.html">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" href="/assets/icon-512.png" sizes="512x512">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://homepricemap.us/compare.html">
 <meta property="og:title" content="Compare Home Prices by City and County | HomePriceMap">
-<meta property="og:description" content="See the dollar gap in typical home values and compare local incomes, annual changes and reported crime in up to three U.S. cities or counties.">
+<meta property="og:description" content="Compare typical home values, local incomes and estimated monthly principal and interest in up to three U.S. cities or counties.">
 <meta property="og:image" content="https://homepricemap.us/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t)d.setAttribute("data-theme",t);}catch(e){}function cur(){return d.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}function label(){var b=document.querySelector(".theme-toggle");if(b)b.textContent=cur()==="dark"?"Light":"Dark";}window.toggleTheme=function(){var n=cur()==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n);}catch(e){}label();};document.addEventListener("DOMContentLoaded",label);})();</script>
@@ -37,7 +37,7 @@
   <section class="compare-intro">
     <p class="eyebrow">U.S. housing data</p>
     <h1>Compare home prices by city and county</h1>
-    <p>How much more does a home cost one town over? Compare typical home values, annual changes and local incomes for up to three places.</p>
+    <p>How much more does a home cost one town over? Compare typical home values, annual changes and local incomes for up to three places. For prices from the same month, try one set of mortgage terms across all of them.</p>
 
     <div class="place-search compare-search">
       <label for="compareSearch">Add a city or county</label>
@@ -68,9 +68,15 @@
     <div id="comparisonGrid" class="comparison-grid" hidden></div>
   </section>
 
+  <section id="comparisonMortgage" class="mortgage-section" aria-labelledby="comparisonPaymentHeading" hidden>
+    <h2 id="comparisonPaymentHeading">Compare monthly mortgage payments</h2>
+    <p>Use the same down payment percentage, interest rate and term for each place’s typical home value.</p>
+    <div class="payment-tool"></div>
+  </section>
+
   <section class="content-section comparison-method" aria-labelledby="comparisonMethodHeading">
     <h2 id="comparisonMethodHeading">What these figures mean</h2>
-    <p>The dollar gap is the difference between the highest and lowest typical home values for the same month. It doesn't tell you how those prices compare with local pay. <a href="gonzales-vs-ascension-parish-home-values.html">See why lower prices in Gonzales didn't mean a lower price-to-income ratio.</a></p>
+    <p>The dollar gap is the difference between the highest and lowest typical home values for the same month. It doesn't tell you how those prices compare with local pay. <a href="gonzales-vs-ascension-parish-home-values.html">See how a $16,512 price gap in Louisiana translated into two different monthly payment gaps.</a></p>
     <p>Home value is Zillow's Home Value Index for the broad middle of the local housing market, not a simple average sale price. Price to income divides that value by Census median household income. FBI city crime figures are police-department reports; county figures combine the reporting cities that could be matched inside that county and may not cover every resident.</p>
     <p><a href="methodology.html">Read the full data methodology &rarr;</a></p>
   </section>
@@ -87,6 +93,7 @@
 
 <script src="js/common.js"></script>
 <script src="js/place-search.js"></script>
+<script src="js/mortgage.js"></script>
 <script src="js/compare.js"></script>
 </body>
 </html>

@@ -8,6 +8,48 @@ const source = fs.readFileSync(path.join(__dirname, "..", "js", "common.js"), "u
 const context = { document: { addEventListener() {} } };
 vm.runInNewContext(source, context);
 
+test("CJ source labels and GA placement agree without changing creative or sending loan inputs", () => {
+  const events = [];
+  let click;
+  const app = {
+    document: { addEventListener(type, fn) { if (type === "click") click = fn; } },
+    gtag(_, event, params) { events.push([event, params]); },
+  };
+  vm.runInNewContext(source, app);
+  for (const type of ["city", "county"]) {
+    const card = {};
+    const place = { title: 'A & B', value: 245000, regionType: type, profileUrl: "example.html" };
+    app.showInfo(card, place);
+    assert.doesNotMatch(card.innerHTML, /#mortgage-calculator/);
+    assert.equal(events.length, 0);
+    for (const offer of ["house-plans", "mortgage"]) {
+      const placement = type + "map";
+      const income = offer === "mortgage" ? { median_household_income: 75000 } : null;
+      app.showInfo(card, { ...place, track: "search", income });
+      assert.ok(card.innerHTML.includes('href="example.html#mortgage-calculator"'));
+      assert.ok(card.innerHTML.includes("?sid=" + placement + '"'));
+      if (income) assert.match(card.innerHTML, /What rate could you get on a \$245,000 home\?/);
+      assert.ok(card.innerHTML.includes('data-placement="' + placement + '"'));
+      assert.deepEqual(events.map(([name]) => name), ["region_select", "affiliate_cta_view"]);
+      assert.equal(events[1][1].affiliate_placement, placement);
+      assert.equal(events[1][1].affiliate, offer);
+      click({ target: { closest: () => ({ dataset: { affiliate: offer, placement, regionType: type } }) } });
+      assert.equal(events[2][0], "affiliate_click");
+      assert.equal(events[2][1].affiliate_placement, placement);
+      events.length = 0;
+    }
+    const profile = app.affiliateCta("A & B", 245000, type, "calculator", true);
+    assert.ok(profile.includes("?sid=" + type + 'profile"'));
+    assert.match(profile, /Get Matched with a Top Home Loan Lender/);
+    assert.match(profile, /Mortgage Research Center/);
+    assert.doesNotMatch(profile, /data-value=/);
+  }
+  app.gtag = () => { throw new Error("blocked"); };
+  assert.doesNotThrow(() => click({ target: { closest: () => ({ dataset: {} }) } }));
+  delete app.gtag;
+  assert.doesNotThrow(() => click({ target: { closest: () => ({ dataset: {} }) } }));
+});
+
 test("each eligible offer identifies its commission next to the sponsored link", () => {
   for (const track of ["search", "map_click", "deep_link", undefined]) {
     const card = {};
@@ -23,6 +65,10 @@ test("each eligible offer identifies its commission next to the sponsored link",
       assert.doesNotMatch(card.innerHTML, /offerDisclosure|mortgage-cta/);
     }
     if (!track) continue;
+    for (const annual of [0, -1, NaN, Infinity, "80000"]) {
+      context.showInfo(card, { ...place, income: { median_household_income: annual } });
+      assert.doesNotMatch(card.innerHTML, /data-affiliate="mortgage"/);
+    }
     context.showInfo(card, { ...place, income: { median_household_income: 80000 } });
     assert.match(card.innerHTML, /may earn a commission if you submit a request/);
     assert.match(card.innerHTML, /id="offerDisclosure"[^>]*>[^<]+<\/p>\s*<a [^>]*data-affiliate="mortgage"/);

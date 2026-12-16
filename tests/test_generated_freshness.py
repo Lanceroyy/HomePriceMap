@@ -123,6 +123,19 @@ class GeneratedFreshnessTests(unittest.TestCase):
         self.assertNotIn('City housing-data period', pages['states.html'])
         self.assertFalse((self.root/'cities/ca-tiny.html').exists())
 
+    def test_profile_calculators_use_local_seeds_and_existing_profile_eligibility(self):
+        pages = self.build()
+        for page, kind, price in [('cities/ca-example.html', 'city', 110000),
+                                  ('counties/ca-example-county.html', 'county', 100000)]:
+            html = pages[page]
+            self.assertEqual(1, html.count('id="mortgage-calculator"'))
+            self.assertIn(f'data-price="{price}"', html)
+            self.assertIn(f'data-region-type="{kind}"', html)
+            self.assertIn('data-eligible="false"', html)
+            self.assertLess(html.index('src="../js/common.js"'), html.index('src="../js/mortgage.js"'))
+        self.assertNotIn('mortgage-calculator', pages['states/california.html'])
+        self.assertFalse((self.root / 'cities/ca-tiny.html').exists())
+
     def test_directory_distinguishes_home_values_from_income_based_affordability(self):
         pages = self.build()
         hub = pages['states.html']

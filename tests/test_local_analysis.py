@@ -95,6 +95,19 @@ class GonzalesAnalysisTests(unittest.TestCase):
     page = 'gonzales-vs-ascension-parish-home-values.html'
     data = 'data/analysis/gonzales-ascension-2026-10.json'
 
+    def test_monthly_gap_uses_only_frozen_values_and_explicit_assumptions(self):
+        from decimal import Decimal
+        a, b = json.loads((ROOT / self.data).read_text(encoding='utf-8'))['places']
+        html = (ROOT / self.page).read_text(encoding='utf-8')
+        rate = Decimal('0.06') / 12
+        factor = rate / (1 - (1 + rate) ** -360)
+        full_gap = (b['value'] - a['value']) * factor
+        for amount in (a['value'] * factor * Decimal('.8'), b['value'] * factor * Decimal('.8'),
+                       full_gap * Decimal('.8'), full_gap):
+            self.assertIn(f'${amount:,.2f}', html)
+        for phrase in ('6%', '30-year', '20% down', 'same dollar', 'principal and interest'):
+            self.assertIn(phrase, html)
+
     def test_article_matches_frozen_inputs_and_common_scale(self):
         source = json.loads((ROOT / self.data).read_text(encoding='utf-8'))
         html = (ROOT / self.page).read_text(encoding='utf-8')
