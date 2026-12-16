@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/js/analytics-loader.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Much House Can I Afford? Find Cities and Counties | HomePriceMap</title>
+<meta name="description" content="Estimate a home price from household income, taxes, insurance and loan terms. Find U.S. cities or counties with typical home values within your monthly budget.">
+<link rel="canonical" href="https://homepricemap.us/affordability.html">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://homepricemap.us/affordability.html">
+<meta property="og:title" content="How Much House Can I Afford? Find Cities and Counties">
+<meta property="og:description" content="Estimate a home price from household income, taxes, insurance and loan terms. Find U.S. cities or counties with typical home values within your monthly budget.">
+<meta property="og:image" content="https://homepricemap.us/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Much House Can I Afford? Find Cities and Counties">
+<meta name="twitter:description" content="Estimate a home price from household income, taxes, insurance and loan terms. Find U.S. cities or counties with typical home values within your monthly budget.">
+<meta name="twitter:image" content="https://homepricemap.us/assets/og-image.jpg">
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t)d.setAttribute("data-theme",t);}catch(e){}function cur(){return d.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}function label(){var b=document.querySelector(".theme-toggle");if(b)b.textContent=cur()==="dark"?"Light":"Dark";}window.toggleTheme=function(){var n=cur()==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n);}catch(e){}label();};document.addEventListener("DOMContentLoaded",label);})();</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="HomePriceMap home">Home<span>Price</span>Map</a>
+  <nav aria-label="Main navigation">
+    <a href="/">Home</a>
+    <a href="/counties.html">Counties</a>
+    <a href="/cities.html">Cities</a>
+    <a href="/states.html">States</a>
+    <a href="/compare.html">Compare</a>
+    <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle dark mode">Dark</button>
+  </nav>
+</header>
+
+<main class="content-section payment-study budget-page">
+  <p class="eyebrow">Household affordability calculator</p>
+  <h1>Where could your income cover a home?</h1>
+  <p class="study-lead">Set a monthly housing budget, then see which cities or counties have typical home values within it. Start with the example or use your own numbers.</p>
+  <p id="budgetFallback">The interactive estimate needs JavaScript. <a href="#example">See the $75,000 income example</a> or <a href="/states.html">browse state prices</a>.</p>
+
+  <section id="budgetTool" class="payment-tool" aria-labelledby="budgetHeading" hidden>
+    <div class="budget-head">
+      <h2 id="budgetHeading">Your assumptions</h2>
+      <button class="payment-reset" type="button" id="budgetReset">Reset example</button>
+    </div>
+    <div class="budget-layout">
+      <div class="payment-fields" id="budgetFields">
+        <label>Annual household income before tax ($)
+          <input id="budgetIncome" type="number" min="1" max="99999999" step="1" inputmode="numeric" value="75000" autocomplete="off" required>
+        </label>
+        <label>Share for housing (% of gross income)
+          <input id="budgetShare" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" value="28" autocomplete="off" required>
+        </label>
+        <label class="budget-extras">Other monthly housing costs ($)
+          <input id="budgetExtras" type="number" min="0" max="9999999" step="0.01" inputmode="decimal" value="450" autocomplete="off" aria-describedby="extrasHint" required>
+          <small id="extrasHint">Include property tax, homeowners and mortgage insurance, HOA dues and your upkeep allowance.</small>
+        </label>
+        <label>Down payment (%)
+          <input id="budgetDown" type="number" min="0" max="99.99" step="0.01" inputmode="decimal" value="20" autocomplete="off" required>
+        </label>
+        <label>Fixed interest rate (%)
+          <input id="budgetRate" type="number" min="0" max="100" step="0.001" inputmode="decimal" value="6" autocomplete="off" required>
+        </label>
+        <label class="budget-term">Loan term
+          <select id="budgetYears" autocomplete="off">
+            <option value="30">30 years</option><option value="20">20 years</option>
+            <option value="15">15 years</option><option value="10">10 years</option>
+          </select>
+        </label>
+      </div>
+      <div class="budget-output" role="status" aria-atomic="true">
+        <p id="budgetError" hidden></p>
+        <div id="budgetResult">
+          <span class="eyebrow">Estimated price limit</span>
+          <strong id="budgetPrice"></strong>
+          <dl>
+            <div><dt>Monthly budget</dt><dd id="budgetMonthly"></dd></div>
+            <div><dt>Other costs</dt><dd id="budgetCosts"></dd></div>
+            <div><dt>Principal &amp; interest available</dt><dd id="budgetPayment"></dd></div>
+            <div><dt>Down payment at this price</dt><dd id="budgetCash"></dd></div>
+          </dl>
+          <small>Excludes closing costs. Check that the down payment fits your savings.</small>
+        </div>
+      </div>
+    </div>
+    <p class="budget-privacy">Your numbers stay in this tab. These are illustrations, not rate quotes, spending recommendations or loan approvals.</p>
+  </section>
+
+  <section id="budgetPlaces" aria-labelledby="placesHeading" hidden>
+    <h2 id="placesHeading">Places within your price limit</h2>
+    <div class="payment-fields">
+      <label>State<select id="budgetState" autocomplete="off"><option value="">All states and DC</option></select></label>
+      <label>Place type<select id="budgetType" autocomplete="off"><option value="county">Counties and equivalents</option><option value="city">Cities</option></select></label>
+    </div>
+    <p id="budgetCount" role="status">Loading published places…</p>
+    <ul id="budgetList" aria-label="Matching places"></ul>
+    <button type="button" class="button-link" id="budgetMore" hidden>Show more places</button>
+    <p>Profiles open with the local home value, not your inputs. Zillow’s typical values aren’t listings. Months can vary, and the same tax and insurance allowance won’t fit every place. <a href="/methodology.html">How we select places</a>.</p>
+  </section>
+
+  <h2 id="example">What does $75,000 a year look like?</h2>
+  <p>I used 28% of $75,000 in gross household income as an example, or $1,750 a month. Allowing $450 for other costs leaves <strong>$1,300 for principal and interest</strong>. With 20% down on a 30-year fixed loan at 6%, that corresponds to a whole-dollar price limit of <strong>$271,036</strong>.</p>
+  <p>The calculator divides the money available for principal and interest by the monthly payment per dollar of home price, then rounds the price down. It assumes a fixed rate and equal payments. It doesn’t check your take-home pay, debts, savings or credit. Choose a share that leaves room for other expenses, and replace the example costs with local estimates. <a href="https://www.consumerfinance.gov/owning-a-home/prepare/decide-how-much-you-want-spend/">CFPB home budget guide</a>.</p>
+  <p><a href="/compare.html">Compare up to three places</a> · <a href="/mortgage-under-1500.html">Explore the $1,500 mortgage study</a> · <a href="/build-vs-buy.html">See the build vs. buy worksheet</a></p>
+</main>
+
+<footer class="site-footer">
+  Not affiliated with or endorsed by Zillow.
+  &middot; <a href="/about.html">About</a>
+  &middot; <a href="/methodology.html">Data &amp; Methodology</a>
+  &middot; <a href="/contact.html">Contact</a>
+  &middot; <a href="/privacy-policy.html">Privacy Policy</a>
+</footer>
+<script src="/js/mortgage.js"></script>
+<script src="/js/place-search.js"></script>
+<script src="/js/affordability.js"></script>
+</body>
+</html>

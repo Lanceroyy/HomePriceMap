@@ -8,6 +8,8 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 MAINTAINED_PAGES = (
     "about.html",
+    "affordability.html",
+    "build-vs-buy.html",
     "cheapest-counties-arent-the-most-affordable.html",
     "cities.html",
     "contact.html",

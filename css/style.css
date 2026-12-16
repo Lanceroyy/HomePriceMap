@@ -485,6 +485,14 @@ header.topbar nav a.active { color: var(--text); }
 .payment-row + .payment-row { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
 .payment-row strong { font: 600 22px var(--font-mono); color: var(--accent-2); }
 .payment-row small { flex-basis: 100%; color: var(--text-dim); font-size: 13px; }
+.payment-row a, .comparison-card .payment-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
 #paymentNote { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.55; }
 .payment-offer { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--border); }
 .payment-offer .mortgage-disclosure { font-size: 14px; }
@@ -718,6 +726,119 @@ header.topbar a.brand { color: var(--text); }
 }
 #studyPayment { color: var(--accent-2); font-size: 23px; }
 #studyPrice { color: var(--text-dim); }
+.buyer-links {
+  max-width: 920px;
+  margin: 36px auto 0;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.buyer-links h2 { grid-column: 1 / -1; margin: 0; font-size: 24px; }
+.buyer-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.buyer-links a span { font-size: 20px; }
+.buyer-links a:hover { border-color: var(--accent); }
+
+/* Keep the worked example readable even without the interactive tools. */
+.build-costs { table-layout: fixed; }
+.build-costs th:first-child { width: 50%; font-weight: 500; padding-right: 10px; }
+.build-costs tfoot :is(th, td) { font-weight: 700; color: var(--accent-2); }
+.buyer-guide ol { padding-left: 22px; line-height: 1.65; }
+.buyer-guide li { margin-bottom: 14px; }
+.budget-note {
+  margin-top: 24px;
+  padding: 18px 20px 8px;
+  border-left: 3px solid var(--accent-2);
+  background: var(--bg-card);
+}
+.buyer-guide :is(.budget-note, .guide-next) p { color: var(--text); font-size: 15px; }
+.guide-next { margin-top: 26px; }
+.guide-next .mortgage-cta { color: var(--on-accent); text-decoration: none; }
+.content-section.budget-page { max-width: 920px; }
+.budget-page > p { max-width: 720px; }
+.budget-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.budget-page .budget-head h2 { margin: 0; }
+.budget-layout { display: grid; grid-template-columns: 1.22fr 1fr; gap: 24px; }
+.budget-layout > *, #budgetPlaces label { min-width: 0; }
+.budget-extras, .budget-term { grid-column: 1 / -1; }
+.budget-layout small { display: block; margin-top: 6px; color: var(--text-dim); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.budget-output {
+  padding: clamp(16px, 2vw, 24px);
+  border-radius: 6px;
+  background: var(--bg);
+  border-top: 3px solid var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+#budgetError { color: var(--warn); font-weight: 600; }
+#budgetPrice { display: block; margin-top: 6px; font: 600 clamp(26px, 4vw, 36px) var(--font-display); color: var(--accent-2); }
+.budget-output dl { margin: 12px 0; }
+.budget-output dl div { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding: 12px 0; font-size: 14px; }
+.budget-output dt { flex: 1 0 45%; }
+.budget-output dd { margin: 0; font-weight: 600; }
+.payment-tool .budget-privacy { margin: 18px 0 0; font-size: 13px; }
+#budgetPlaces { margin-top: 32px; }
+#budgetCount { margin-top: 20px; color: var(--text); }
+#budgetList { list-style: none; padding: 0; }
+#budgetList li { margin: 0; }
+#budgetList a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  line-height: 1.45;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#budgetList strong { color: var(--text); font-variant-numeric: tabular-nums; }
+#budgetList small { grid-column: 1 / -1; color: var(--text-dim); font-weight: 400; }
+#budgetList a:hover { text-decoration: underline; }
+#budgetMore { min-height: 44px; margin-bottom: 16px; }
+#budgetMore[hidden] { display: none; }
+@media (max-width: 760px) {
+  .budget-layout, .buyer-links { grid-template-columns: minmax(0, 1fr); }
+  .budget-layout { gap: 16px; }
+}
+@media (max-width: 480px) {
+  .build-costs th:first-child { width: 42%; }
+  #budgetPlaces .payment-fields { grid-template-columns: minmax(0, 1fr); }
+  .budget-output dl div { font-size: 13px; }
+}
+
+.study-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.study-share button { min-height: 44px; }
+.study-share input {
+  flex-basis: 100%;
+  min-width: 0;
+  height: 44px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--text-dim);
+  border-radius: 6px;
+  padding: 0 10px;
+  font: 16px var(--font-body);
+}
 .study-table {
   width: 100%;
   margin: 20px 0;

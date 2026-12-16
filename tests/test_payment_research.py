@@ -71,6 +71,13 @@ class PaymentStudyTests(unittest.TestCase):
             self.assertIn(f'${amount:,.2f}', self.html)
         self.assertIn(f'{(ranked[high][0]-ranked[high-1][0])*100:.0f} cents', self.html)
 
+    def test_share_controls_are_part_of_the_enhanced_lookup(self):
+        controls = self.html.split('id="studyControls" hidden>', 1)[1].split('</section>', 1)[0]
+        self.assertIn('id="copyStudy"', controls)
+        self.assertIn('id="studyLink"', controls)
+        self.assertIn('id="studyStatus"', controls)
+        self.assertIn('readonly', controls)
+
     def test_discovery_and_fallback(self):
         self.assertEqual(self.html.count('<h1>'), 1)
         self.assertIn(f'rel="canonical" href="https://homepricemap.us/{PAGE}"', self.html)

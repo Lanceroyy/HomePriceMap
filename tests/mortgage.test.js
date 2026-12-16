@@ -142,6 +142,23 @@ test("missing income, disabled lender, and comparison never cause a substitute o
   assert.equal(JSON.stringify(compare.events), '[["calculator_use",{}]]');
 });
 
+test("each comparison payment links to that profile without carrying the buyer's inputs", () => {
+  const ui = calculator(false, false);
+  const places = [
+    { name: "Gonzales", state: "LA", value: 289641, url: "/cities/la-gonzales.html" },
+    { name: "Ascension Parish", state: "LA", value: 306153, url: "/counties/la-ascension-parish.html" },
+  ];
+  ui.app.window.updateMortgageComparison(places);
+  ui.change("Down", "14.75");
+  ui.change("Rate", "6.125");
+  for (const [i, place] of places.entries()) {
+    const link = ui.results.children[i].children.at(-1);
+    assert.equal(link.href, place.url + "#mortgage-calculator");
+    assert.ok(link.text.includes(place.name));
+  }
+  assert.equal(ui.offer.hidden, true);
+});
+
 test("calculator_use counts only the first valid edit, without financial values or identifiers", () => {
   const ui = calculator(false);
   ui.change("Price", "0");

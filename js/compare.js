@@ -108,7 +108,12 @@
     remove.setAttribute("aria-label", `Remove ${place.name}, ${place.state} from comparison`);
     remove.addEventListener("click", () => removePlace(place.id));
 
-    article.append(type, heading, location, metrics, remove);
+    const payment = document.createElement("a");
+    payment.className = "payment-link";
+    payment.href = place.url + "#mortgage-calculator";
+    payment.textContent = "Estimate monthly payment →";
+    payment.setAttribute("aria-label", `Estimate monthly payment for ${place.name}, ${place.state}`);
+    article.append(type, heading, location, metrics, payment, remove);
     return article;
   }
 

@@ -60,9 +60,17 @@
         <span id="studyPrice"></span>
         <span id="studyCount"></span>
       </div>
-      <a id="studyProfile"></a>
+      <a id="studyProfile" hidden></a>
+      <span id="studyCoverage" hidden>Current calculator unavailable. The October result above is still shareable.</span>
+      <div class="study-share">
+        <button id="copyStudy" class="button-link" type="button">Copy result link</button>
+        <span id="studyStatus" role="status"></span>
+        <input type="text" id="studyLink" aria-label="Result link to copy" readonly hidden>
+      </div>
     </div>
   </section>
+
+  <p>Have a different monthly limit? <a href="affordability.html">Start with household income and allow for taxes and insurance.</a></p>
 
   <h2>Three Texas counties, three different answers</h2>
   <p>At 6%, the highest whole-dollar price that fit was <strong>$312,734</strong>. I wanted to see what that looked like in actual counties, so I started with Dallas and Tarrant. Then I added Harris to see which payment would still fit at 7%.</p>

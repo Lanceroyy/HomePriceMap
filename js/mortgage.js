@@ -89,6 +89,12 @@ function setupMortgage(section, profile) {
       const detail = document.createElement("small");
       detail.textContent = `${usd.format(downPayment)} down · ${usd.format(principal)} borrowed`;
       row.append(text, figure, detail);
+      if (!profile && rows[i].url) {
+        const edit = document.createElement("a");
+        edit.href = rows[i].url + "#mortgage-calculator";
+        edit.textContent = `Try a different price in ${rows[i].name}, ${rows[i].state} →`;
+        row.appendChild(edit);
+      }
       results.appendChild(row);
     });
     // The page path already identifies the surface. Never send the inputs or

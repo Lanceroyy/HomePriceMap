@@ -833,6 +833,8 @@ def build_sitemap(state_urls, county_data):
         SITE_URL + "/los-angeles-county-home-price-gaps.html",
         SITE_URL + "/gonzales-vs-ascension-parish-home-values.html",
         SITE_URL + "/mortgage-under-1500.html",
+        SITE_URL + "/affordability.html",
+        SITE_URL + "/build-vs-buy.html",
     ]
     all_urls = static_urls + county_urls + city_urls + state_urls
     provenance = PageProvenance(ROOT)

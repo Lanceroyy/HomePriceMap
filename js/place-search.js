@@ -254,5 +254,5 @@
     return { loadCatalog, update };
   }
 
-  window.HomePriceSearch = { attach, findMatches, loadCatalog, normalize };
+  window.HomePriceSearch = { attach, findMatches, loadCatalog, normalize, stateNames: STATE_NAMES };
 })();
