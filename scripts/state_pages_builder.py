@@ -40,10 +40,7 @@ INCOME_PATH = ROOT / "data" / "income_data_county.json"
 OUT_DIR = ROOT / "states"
 SITE_URL = "https://homepricemap.us"
 
-GA_SNIPPET = "\n".join([
-    '<script src="/js/analytics-loader.js"></script>',
-    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4948007323848015" crossorigin="anonymous"></script>',
-])
+GA_SNIPPET = '<script src="/js/analytics-loader.js"></script>'
 
 ABBR_TO_NAME = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas",
@@ -450,6 +447,7 @@ def build_affordability_section(group, state_name, abbr, income_by_fips, n_total
 
 
 FAQ_BLOCK = """<div class="content-section" style="padding-top:0;">
+  <script defer src="/js/display-ads.js" data-placement="state"></script>
   <h2>Frequently asked questions about {state_name} home prices</h2>
   <div class="faq-item">
     <h4>Which county in {state_name} has the most expensive homes?</h4>
