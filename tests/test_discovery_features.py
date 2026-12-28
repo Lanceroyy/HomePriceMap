@@ -67,11 +67,23 @@ class DiscoveryFeatureTests(unittest.TestCase):
         self.assertIn("principal and interest", method)
         self.assertIn('href="compare.html', method)
 
+    def test_home_answers_local_cost_search_without_promising_a_sale_average(self):
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        description = re.search(r'<meta name="description" content="([^"]+)"', home)[1]
+        self.assertIn("cost of a house", description)
+        self.assertIn("typical home values", description)
+        self.assertIn("<h2>What’s the average cost of a house in my area?</h2>", home)
+        self.assertIn("not an average of sale prices", home)
+        self.assertIn('href="#homePlaceSearch"', home)
+
     def test_comparison_entry_describes_the_tool_and_offers_maps_and_examples(self):
         html = (ROOT / "compare.html").read_text(encoding="utf-8")
-        title = "Compare Home Prices by City and County | HomePriceMap"
+        title = "Compare Home Prices &amp; Payments by City or County | HomePriceMap"
         self.assertIn(f"<title>{title}</title>", html)
         self.assertIn(f'property="og:title" content="{title}"', html)
+        description = re.search(r'<meta name="description" content="([^"]+)"', html)[1]
+        self.assertIn(f'property="og:description" content="{description}"', html)
+        self.assertIn("side by side", description)
         self.assertIn("<h1>Compare home prices by city and county</h1>", html)
         self.assertEqual(1, html.count("<h1>"))
         self.assertIn("typical home values", html)

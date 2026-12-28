@@ -28,7 +28,7 @@ test("CJ source labels and GA placement agree without changing creative or sendi
       app.showInfo(card, { ...place, track: "search", income });
       assert.ok(card.innerHTML.includes('href="example.html#mortgage-calculator"'));
       assert.ok(card.innerHTML.includes("?sid=" + placement + '"'));
-      if (income) assert.match(card.innerHTML, /What rate could you get on a \$245,000 home\?/);
+      if (income) assert.match(card.innerHTML, /Financing a \$245,000 home\?/);
       assert.ok(card.innerHTML.includes('data-placement="' + placement + '"'));
       assert.deepEqual(events.map(([name]) => name), ["region_select", "affiliate_cta_view"]);
       assert.equal(events[1][1].affiliate_placement, placement);
@@ -51,7 +51,7 @@ test("CJ source labels and GA placement agree without changing creative or sendi
 });
 
 test("each eligible offer identifies its commission next to the sponsored link", () => {
-  for (const track of ["search", "map_click", "deep_link", undefined]) {
+  for (const track of ["search", "map_click", "deep_link"]) {
     const card = {};
     const place = { title: "Example, LA", value: 300000, yoy: 0, track };
     context.showInfo(card, place);
@@ -64,7 +64,6 @@ test("each eligible offer identifies its commission next to the sponsored link",
       context.showInfo(card, { ...place, value });
       assert.doesNotMatch(card.innerHTML, /offerDisclosure|mortgage-cta/);
     }
-    if (!track) continue;
     for (const annual of [0, -1, NaN, Infinity, "80000"]) {
       context.showInfo(card, { ...place, income: { median_household_income: annual } });
       assert.doesNotMatch(card.innerHTML, /data-affiliate="mortgage"/);
@@ -75,6 +74,35 @@ test("each eligible offer identifies its commission next to the sponsored link",
     assert.match(card.innerHTML, /aria-describedby="offerDisclosure"/);
     assert.match(card.innerHTML, /target="_top" rel="sponsored"/);
     assert.doesNotMatch(card.innerHTML, /house-plans/);
+  }
+});
+
+test("map tools preselect only eligible priced places, before the sponsored option", () => {
+  const card = {};
+  for (const [regionType, profileUrl, expected] of [
+    ["city", "cities/tx-austin.html", "city%3Atx-austin"],
+    ["county", "counties/ca-los-angeles-county.html", "county%3A06037"],
+  ]) {
+    const place = { title: "Test Place", regionType, profileUrl, value: 240000, fips: "06037" };
+    for (const income of [null, { median_household_income: 65000 }]) {
+      context.showInfo(card, { ...place, income });
+      assert.doesNotMatch(card.innerHTML, /compare\.html|mortgage-calculator|data-affiliate|offerDisclosure/);
+      for (const track of ["search", "map_click", "deep_link"]) {
+        context.showInfo(card, { ...place, track, income });
+        const markup = card.innerHTML;
+        const compare = markup.indexOf('href="compare.html#places=' + expected + '"');
+        assert.ok(compare > 0 && compare < markup.indexOf("offerDisclosure"));
+        assert.ok(markup.includes('aria-label="Compare this ' + regionType + ' with another place"'));
+        assert.ok(markup.includes('aria-label="Estimate payment per month"'));
+        assert.ok(markup.indexOf("#mortgage-calculator") > 0);
+        assert.ok(markup.indexOf("#mortgage-calculator") < markup.indexOf("offerDisclosure"));
+      }
+    }
+    for (const invalid of [{ profileUrl: null }, { value: null }, { value: 0 },
+      regionType === "city" ? { profileUrl: "cities/tx-austin.html?other" } : { fips: "6037" }]) {
+      context.showInfo(card, { ...place, track: "search", ...invalid });
+      assert.doesNotMatch(card.innerHTML, /compare\.html/);
+    }
   }
 });
 
@@ -182,6 +210,7 @@ test("county search accepts lowercase full names and surrounding whitespace", as
   assert.equal(app.selections[0].track, "search");
   assert.equal(app.selections[0].regionType, "county");
   assert.equal(app.selections[0].title, "Cook County, IL");
+  assert.equal(app.selections[0].fips, "17031");
 });
 
 test("repeated county searches keep the same result locked", async () => {

@@ -88,6 +88,27 @@ function ui(fetchImpl, gtag) {
   return { search, input, list, selected, controller, timers };
 }
 
+test("finder previews dated typical values without guessing missing prices or months", async () => {
+  for (const [value, as_of, expected] of [
+    [315700, "2026-10-31", "Typical value: $315,700 · Oct 2026"],
+    [null, "2026-10-31", null], [0, "2026-10-31", null],
+    [315700, "2026-02-30", null], [315700, null, null],
+    [315700, "0000-01-01", null], [315700, ["2026-10-31"], null],
+  ]) {
+    const places = records.slice(0, 2).map(place => ({ ...place, value, as_of }));
+    const view = ui(async () => ({ ok: true, json: async () => ({ places }) }));
+    view.input.value = "Los Angeles CA";
+    await view.controller.update();
+    assert.equal(view.list.children.length, 2);
+    for (const item of view.list.children) {
+      const detail = item.children[1].textContent;
+      assert.match(detail, /profile/);
+      if (expected) assert.ok(detail.includes(expected), detail);
+      else assert.doesNotMatch(detail, /Typical value|\$|Invalid Date/);
+    }
+  }
+});
+
 test("keyboard and click selection measure published records, never raw search text", async () => {
   const events = [];
   const view = ui(undefined, (...event) => events.push(event));

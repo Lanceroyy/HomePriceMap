@@ -101,6 +101,15 @@
       .map((item) => item.place);
   }
 
+  function valuePreview(place) {
+    if (!Number.isFinite(place.value) || place.value <= 0 ||
+        typeof place.as_of !== "string" || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(place.as_of)) return "";
+    const date = new Date(place.as_of);
+    if (!Number.isFinite(date.getTime()) || !date.toISOString().startsWith(place.as_of)) return "";
+    const month = date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+    return `Typical value: $${Math.round(place.value).toLocaleString("en-US")} · ${month}`;
+  }
+
   function attach(input, results, options) {
     if (!input || !results) throw new Error("Place search requires an input and results list");
     const settings = Object.assign({ limit: 8, surface: "finder", onSelect: null }, options || {});
@@ -185,9 +194,10 @@
         label.textContent = place._label;
         const detail = document.createElement("span");
         detail.className = "place-search-detail";
-        detail.textContent = place.type === "county"
+        const profile = place.type === "county"
           ? "County profile"
           : `${place.county ? `${place.county} · ` : ""}City profile`;
+        detail.textContent = [profile, valuePreview(place)].filter(Boolean).join("\n");
         item.append(label, detail);
         item.addEventListener("mousedown", (event) => event.preventDefault());
         item.addEventListener("click", () => select(place));

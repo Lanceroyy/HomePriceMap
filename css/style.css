@@ -284,12 +284,13 @@ header.topbar nav a.active { color: var(--text); }
 .place-search input:focus { border-color: var(--accent); outline: none; }
 .place-search-results {
   position: absolute;
-  top: calc(100% - 23px);
+  /* Follow the input's normal position; the help below it can wrap or disappear. */
+  top: auto;
   left: 0;
   right: 0;
   z-index: 1100;
   max-height: 320px;
-  margin: 0;
+  margin: 4px 0 0;
   padding: 5px;
   overflow-y: auto;
   border: 1px solid var(--border);
@@ -311,7 +312,7 @@ header.topbar nav a.active { color: var(--text); }
 .place-search-option:hover,
 .place-search-option.active { background: color-mix(in srgb, var(--accent) 12%, var(--bg-card)); }
 .place-search-label { color: var(--text); font-weight: 600; }
-.place-search-detail { color: var(--text-dim); font-size: 12px; text-align: right; }
+.place-search-detail { color: var(--text-dim); font-size: 12px; text-align: right; white-space: pre-line; }
 .place-search-status { padding: 11px; color: var(--text-dim); font-size: 13px; }
 .place-search-status.error { color: var(--warn); }
 .field-help { margin: 6px 0 0; color: var(--text-dim); font-size: 12px; }
@@ -1025,6 +1026,22 @@ footer.site-footer {
 }
 
 .payment-link { display: block; margin-top: 10px; font-weight: 600; text-decoration: underline; }
+.region-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.region-tools a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.region-tools a:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 1px; }
 .mortgage-context { font-weight: 600; margin: 10px 0 0; }
 .mortgage-context + .mortgage-disclosure { margin-top: 4px; }
 .mortgage-cta {
@@ -1051,7 +1068,8 @@ footer.site-footer {
 
 .legend {
   position: absolute;
-  bottom: 14px;
+  /* Leave Leaflet's attribution links visible and tappable under the controls. */
+  bottom: 24px;
   right: 14px;
   /* Leave room for the top-right zoom buttons on short maps. */
   max-height: calc(100% - 100px);
@@ -1107,6 +1125,9 @@ footer.site-footer {
 .display-ad {
   --ad-width: 320px;
   --ad-height: 50px;
+  /* Constrain the parent as well as the unit: mobile ad size optimization
+     must not expand the reserved label, gap and creative into the text. */
+  height: calc(1.5em + 8px + var(--ad-height));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto var(--ad-height);
@@ -1253,10 +1274,10 @@ footer.site-footer {
   .map-wrap .info-box {
     left: 8px;
     right: 136px;
-    bottom: 8px;
+    bottom: 24px;
     min-width: 0;
     max-width: none;
-    max-height: calc(50% - 28px);
+    max-height: calc(50% - 44px);
     padding: 12px 14px;
   }
   .info-box .region-name { font-size: 15px; }
@@ -1266,7 +1287,6 @@ footer.site-footer {
 
   .legend {
     right: 8px;
-    bottom: 8px;
     padding: 8px 10px;
     /* Above the info box, so an expanded legend overlays it cleanly
        instead of the two colliding. */

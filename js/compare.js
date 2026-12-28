@@ -7,6 +7,8 @@
 
   const searchInput = document.getElementById("compareSearch");
   const searchResults = document.getElementById("compareSearchResults");
+  const searchHelp = document.getElementById("compareSearchHelp");
+  const initialHelp = searchHelp.textContent;
   const grid = document.getElementById("comparisonGrid");
   const emptyState = document.getElementById("comparisonEmpty");
   const errorState = document.getElementById("comparisonError");
@@ -146,6 +148,10 @@
 
   function render() {
     copyStatus.textContent = "";
+    searchHelp.textContent = selected.length === 1
+      ? `${selected[0].name}, ${selected[0].state} is selected. Add another city or county to compare.`
+      : selected.length === 2 ? "Add a third place or copy the link to share your comparison."
+      : selected.length === MAX_PLACES ? "Remove a place to change your comparison." : initialHelp;
     const comparable = sameMonth();
     summary.textContent = valueGap(comparable);
     summary.hidden = !summary.textContent;
@@ -159,12 +165,16 @@
   }
 
   function addPlace(place, shouldTrack) {
-    if (!place || selected.some((item) => item.id === place.id)) {
+    if (!place) return;
+    if (selected.length >= MAX_PLACES) {
       searchInput.value = "";
+      searchInput.focus();
       return;
     }
-    if (selected.length >= MAX_PLACES) {
-      limitMessage.hidden = false;
+    if (selected.some((item) => item.id === place.id)) {
+      searchInput.value = "";
+      searchHelp.textContent = `${place.name}, ${place.state} is already selected. Choose a different place.`;
+      searchInput.focus();
       return;
     }
     selected.push(place);
@@ -179,6 +189,7 @@
     if (index === -1) return;
     const removed = selected.splice(index, 1)[0];
     render();
+    searchInput.focus();
     trackComparison("comparison_remove", { place_id: removed.id, place_type: removed.type });
   }
 

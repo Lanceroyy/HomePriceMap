@@ -4,16 +4,16 @@
 <script src="/js/analytics-loader.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Compare Home Prices by City and County | HomePriceMap</title>
-<meta name="description" content="Compare home prices and estimated monthly mortgage payments in up to three U.S. cities or counties. See price differences, annual changes and local incomes.">
+<title>Compare Home Prices &amp; Payments by City or County | HomePriceMap</title>
+<meta name="description" content="Compare home prices in up to three U.S. cities or counties side by side. See the price gap and estimate monthly principal and interest at the same rate.">
 <link rel="canonical" href="https://homepricemap.us/compare.html">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" href="/assets/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://homepricemap.us/compare.html">
-<meta property="og:title" content="Compare Home Prices by City and County | HomePriceMap">
-<meta property="og:description" content="Compare typical home values, local incomes and estimated monthly principal and interest in up to three U.S. cities or counties.">
+<meta property="og:title" content="Compare Home Prices &amp; Payments by City or County | HomePriceMap">
+<meta property="og:description" content="Compare home prices in up to three U.S. cities or counties side by side. See the price gap and estimate monthly principal and interest at the same rate.">
 <meta property="og:image" content="https://homepricemap.us/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t)d.setAttribute("data-theme",t);}catch(e){}function cur(){return d.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}function label(){var b=document.querySelector(".theme-toggle");if(b)b.textContent=cur()==="dark"?"Light":"Dark";}window.toggleTheme=function(){var n=cur()==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem("theme",n);}catch(e){}label();};document.addEventListener("DOMContentLoaded",label);})();</script>
@@ -43,7 +43,7 @@
       <label for="compareSearch">Add a city or county</label>
       <input id="compareSearch" type="search" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="compareSearchResults" aria-describedby="compareSearchHelp" placeholder="Try Austin, TX or Clark County, AR">
       <ul id="compareSearchResults" class="place-search-results" role="listbox" hidden></ul>
-      <p id="compareSearchHelp" class="field-help">Choose a result, then search again to add another place. Include the state to narrow the list.</p>
+      <p id="compareSearchHelp" class="field-help" role="status">Choose a result, then search again to add another place. Include the state to narrow the list.</p>
     </div>
 
     <div class="comparison-toolbar">

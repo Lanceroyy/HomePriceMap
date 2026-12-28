@@ -11,6 +11,43 @@ function element() {
     addEventListener() {}, setAttribute() {}, focus() {} };
 }
 
+test("a map preset prompts for a second place and explains duplicate selections", async () => {
+  const nodes = {}, events = [], handlers = {};
+  const a = { id: "city:tx-austin", name: "Austin", state: "TX", type: "city", value: 450000 };
+  const b = { id: "county:06037", name: "Los Angeles County", state: "CA", type: "county", value: 800000 };
+  const c = { id: "city:ga-canton", name: "Canton", state: "GA", type: "city", value: 350000 };
+  const document = { createElement: element, getElementById: id => nodes[id] ??= element() };
+  const window = {
+    location: { hash: "#places=city%3Atx-austin", pathname: "/compare.html" },
+    trackEvent: name => events.push(name),
+    HomePriceSearch: { loadCatalog: async () => [a, b, c], attach(_, __, opts) { handlers.pick = opts.onSelect; } },
+    addEventListener(name, handler) { handlers[name] = handler; },
+  };
+  const history = { replaceState(_state, _title, url) { this.url = url; } };
+  vm.runInNewContext(source, { document, window, history, console });
+  await new Promise(resolve => setImmediate(resolve));
+  const help = nodes.compareSearchHelp;
+  assert.match(help.textContent, /Austin, TX.*another/);
+  assert.equal(nodes.copyComparison.disabled, true);
+  handlers.pick(a);
+  assert.match(help.textContent, /Austin, TX.*already/);
+  assert.deepEqual(events, []);
+  handlers.pick(b);
+  assert.equal(history.url, "/compare.html#places=city%3Atx-austin,county%3A06037");
+  assert.equal(nodes.copyComparison.disabled, false);
+  assert.doesNotMatch(help.textContent, /already/);
+  assert.deepEqual(events, ["comparison_add"]);
+  handlers.pick(c);
+  handlers.pick(a);
+  assert.equal(nodes.comparisonLimit.hidden, false);
+  assert.match(help.textContent, /Remove/);
+  assert.doesNotMatch(help.textContent, /different place/);
+  assert.deepEqual(events, ["comparison_add", "comparison_add"]);
+  window.location.hash = "#places=county%3A06037";
+  handlers.hashchange();
+  assert.match(help.textContent, /Los Angeles County, CA.*another/);
+});
+
 test("comparison gaps use matching months, preserve selection order and never track presets as adds", async () => {
   const nodes = {}, events = [], handlers = {}, updates = [];
   const places = [

@@ -158,7 +158,7 @@ function affiliateCta(regionLabel, value, regionType, selectionMethod, showMortg
     + (profile ? "" : ` data-value="${Math.round(value)}"`);
   if (showMortgage && AFFILIATE_URL && AFFILIATE_URL[placement]) {
     const context = profile ? "Want a lender’s quote for your own numbers?"
-      : `What rate could you get on a ${fmtMoney(value)} home?`;
+      : `Financing a ${fmtMoney(value)} home?`;
     return `<p class="mortgage-context">${context}</p>
       <p id="offerDisclosure" class="mortgage-disclosure">HomePriceMap may earn a commission if you submit a request through Mortgage Research Center.</p>
       <a class="mortgage-cta" data-affiliate="mortgage" ${attrs} href="${AFFILIATE_URL[placement]}" target="_top" rel="sponsored">${AFFILIATE_LABEL}</a>`;
@@ -320,28 +320,41 @@ function renderLegend(el, breaks) {
   });
 }
 
+function regionTools(type, profileUrl, fips) {
+  // Only the verified city profile identifies the catalog entry. The map's
+  // search key can refer to multiple cities with the same name.
+  const city = type === "city" && /^cities\/([a-z]{2}-[a-z0-9-]+)\.html$/.exec(profileUrl);
+  const id = city ? "city:" + city[1]
+    : type === "county" && /^\d{5}$/.test(fips) ? "county:" + fips : "";
+  const compare = id
+    ? `<a class="compare-link" href="compare.html#places=${encodeURIComponent(id)}" aria-label="Compare this ${type} with another place">Compare</a>`
+    : "";
+  return `<div class="region-tools">
+    ${compare}
+    <a class="payment-link" href="${escapeAttr(profileUrl)}#mortgage-calculator" aria-label="Estimate payment per month">Estimate payment</a>
+  </div>`;
+}
+
 // `track` is the interaction that produced this panel ("map_click",
 // "search", "deep_link"). Left undefined for hover previews on purpose --
 // hovering across a choropleth fires constantly and would bury the
 // deliberate selections in noise (and blow through GA's event quota).
-function showInfo(el, { title, value, yoy, crime, income, track, regionType, profileUrl, shareUrl }) {
+function showInfo(el, { title, value, yoy, crime, income, track, regionType, profileUrl, shareUrl, fips }) {
   const cls = yoy > 0 ? "up" : yoy < 0 ? "down" : "";
   const type = regionType || "region";
   const incomeHtml = incomeBlock(income, value);
-  // Place the mortgage link below the figures for a deliberate selection.
   const priced = Number.isFinite(value) && value > 0;
-  const showMortgage = Boolean(AFFILIATE_URL && track && priced && incomeHtml);
-  const ctaHtml = affiliateCta(title, value, type, track, showMortgage);
-  // Some city markers have no eligible profile. Don't point those visitors at
-  // a missing page or a different same-name city's calculator.
-  const calculator = track && priced && profileUrl
-    ? `<a class="payment-link" href="${escapeAttr(profileUrl)}#mortgage-calculator">Estimate monthly payment &rarr;</a>` : "";
+  // A pointer crossing the map isn't a request for a lender or house plans.
+  const selected = track && priced;
+  const showMortgage = Boolean(AFFILIATE_URL && selected && incomeHtml);
+  const ctaHtml = selected ? affiliateCta(title, value, type, track, showMortgage) : "";
+  const tools = selected && profileUrl ? regionTools(type, profileUrl, fips) : "";
   el.innerHTML = `
     <div class="region-name">${escapeAttr(title)}</div>
     <div class="region-value">${fmtMoney(value)}</div>
     <div class="region-yoy ${cls}">${fmtYoy(yoy)} year-over-year</div>
     ${incomeHtml}
-    ${calculator}
+    ${tools}
     ${showMortgage ? ctaHtml : ""}
     ${crimeBlock(crime)}
     ${regionActions(title, type, profileUrl, shareUrl, track)}

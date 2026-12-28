@@ -1,8 +1,8 @@
-// Manual placements only. Leave each unit unset until separately approved;
-// confirm consent, Auto ads and automatic size optimization before activation.
+// Manual placements only. Set any slot to null to stop loading it.
+// Keep Auto ads off: this site's maps and tools are excluded by design.
 (() => {
   "use strict";
-  const slots = { home: null, article: null, state: null };
+  const slots = { home: "5798828293", article: "5603863502", state: "9328532273" };
   const marker = document.currentScript;
   const placement = marker.dataset.placement;
   const slot = slots[placement];

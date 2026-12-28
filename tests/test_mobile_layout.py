@@ -145,11 +145,15 @@ class MobileLayoutTests(unittest.TestCase):
         self.assertIn("max-height: calc(100% - 120px);", details)
         self.assertIn("overflow-y: auto;", details)
 
-    def test_phone_details_leave_the_selected_map_center_clear(self):
+    def test_phone_details_leave_the_selected_map_center_and_attribution_clear(self):
         stylesheet = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
         maps = stylesheet[stylesheet.index(".map-wrap {"):]
         mobile = css_block(maps, "@media (max-width: 700px)")
-        self.assertIn("max-height: calc(50% - 28px);", css_block(mobile, ".map-wrap .info-box {"))
+        details = css_block(mobile, ".map-wrap .info-box {")
+        self.assertIn("bottom: 24px;", details)
+        self.assertIn("max-height: calc(50% - 44px);", details)
+        self.assertIn("bottom: 24px;", css_block(maps, "\n.legend {"))
+        self.assertNotIn("bottom:", css_block(mobile, ".legend {"))
 
 
 if __name__ == "__main__":

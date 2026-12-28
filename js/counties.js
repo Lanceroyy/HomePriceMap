@@ -85,6 +85,7 @@ Promise.all([
       crime: crimeByFips[fips], income: incomeByFips[fips],
       track: method || "map_click",
       regionType: "county",
+      fips,
       profileUrl: countyProfileUrl(rec),
       shareUrl: countyShareUrl(fips),
     });

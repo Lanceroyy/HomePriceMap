@@ -1,5 +1,6 @@
 """Recalculate the fixed October example independently of the reader's JS."""
 import json
+import re
 import unittest
 from decimal import Decimal
 from pathlib import Path
@@ -70,6 +71,25 @@ class PaymentStudyTests(unittest.TestCase):
             self.assertIn(by_id[key]['url'], self.html)
             self.assertIn(f'${amount:,.2f}', self.html)
         self.assertIn(f'{(ranked[high][0]-ranked[high-1][0])*100:.0f} cents', self.html)
+
+    def test_social_preview_shares_the_study_not_the_generic_map(self):
+        image = 'assets/mortgage-under-1500-2026-10.png'
+        entries = re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]+)"', self.html)
+        tags = dict(entries)
+        for prefix in ('og', 'twitter'):
+            images = [value for key, value in entries if key == f'{prefix}:image']
+            self.assertEqual(images, [f'https://homepricemap.us/{image}'])
+            alt = tags[f'{prefix}:image:alt']
+            for rate in (6, 7):
+                count = sum(monthly(row['value'], rate) < 1500 for row in self.rows)
+                self.assertIn(f'{count:,} at {rate}%', alt)
+            for term in ('October 2026', '$1,500', 'principal and interest', '20% down', '30-year'):
+                self.assertIn(term, alt)
+        png = (ROOT / image).read_bytes()
+        self.assertEqual(png[:8], b'\x89PNG\r\n\x1a\n')
+        for offset, dimension, size in ((16, 'width', 1200), (20, 'height', 630)):
+            self.assertEqual(int.from_bytes(png[offset:offset + 4], 'big'), size)
+            self.assertEqual(tags[f'og:image:{dimension}'], str(size))
 
     def test_share_controls_are_part_of_the_enhanced_lookup(self):
         controls = self.html.split('id="studyControls" hidden>', 1)[1].split('</section>', 1)[0]

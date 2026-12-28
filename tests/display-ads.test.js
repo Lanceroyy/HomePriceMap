@@ -44,8 +44,9 @@ function preview(options = {}) {
     },
   };
   ctx.window = ctx;
-  // Exercise future configuration in memory only. No production debug flag.
-  const code = enabled ? source.replace(placement + ": null", placement + ': "1234567890"') : source;
+  // Exercise the shipped IDs by default. Simulate a per-placement rollback
+  // without introducing a production override.
+  const code = enabled ? source : source.replace(new RegExp(placement + ': "[0-9]+"'), placement + ": null");
   vm.runInNewContext(code, ctx);
   return {
     loads, boxes, ctx,
@@ -58,14 +59,16 @@ function preview(options = {}) {
   };
 }
 
-test("no default ad request, wrong host, small screen, duplicate provider or map", () => {
+test("no ad on rollback, wrong host, small screen, duplicate provider or map", () => {
   for (const options of [{ enabled: false },
     { enabled: false, placement: "state", pathname: "/states/texas.html" },
     { enabled: false, placement: "article", pathname: "/home-price-trends-by-state-2026.html" },
     { enabled: false, placement: "article", pathname: "/cheapest-counties-arent-the-most-affordable.html" },
     { origin: "http://localhost" }, { fits: false },
     { alreadyLoaded: true }, { map: true }, { pathname: "/cities.html" }, { pathname: "/counties.html" },
-    { placement: "state", pathname: "/states.html" }, { placement: "article", pathname: "/compare.html" }]) {
+    { placement: "state", pathname: "/states.html" }, { placement: "article", pathname: "/compare.html" },
+    { placement: "state", pathname: "/counties.html" }, { placement: "article", pathname: "/cities.html" },
+    { placement: "article", pathname: "/mortgage-under-1500.html" }, { placement: "home", pathname: "/compare.html" }]) {
     const p = preview(options);
     p.approach();
     assert.equal(p.loads.length, 0, JSON.stringify(options));
@@ -73,9 +76,10 @@ test("no default ad request, wrong host, small screen, duplicate provider or map
   }
 });
 
-test("one labeled manual unit, after approaching a permitted break", () => {
-  for (const [placement, pathname] of [["home", "/"], ["state", "/states/texas.html"],
-    ["article", "/home-price-trends-by-state-2026.html"]]) {
+test("one labeled manual unit per allowed break, with distinct IDs by placement", () => {
+  const slots = new Map();
+  for (const [placement, pathname] of [["home", "/"], ["home", "/index.html"], ["state", "/states/texas.html"],
+    ["article", "/home-price-trends-by-state-2026.html"], ["article", "/cheapest-counties-arent-the-most-affordable.html"]]) {
     const p = preview({ placement, pathname });
     assert.equal(p.loads.length, 0);
     p.approach();
@@ -87,10 +91,13 @@ test("one labeled manual unit, after approaching a permitted break", () => {
     assert.equal(p.boxes.length, 1);
     const [label, unit] = p.boxes[0].children;
     assert.equal(label.textContent, "Advertisements");
-    assert.equal(unit.dataset.adSlot, "1234567890");
+    assert.match(unit.dataset.adSlot, /^\d+$/);
+    if (slots.has(placement)) assert.equal(slots.get(placement), unit.dataset.adSlot);
+    slots.set(placement, unit.dataset.adSlot);
     assert.equal(unit.tag, "ins");
     assert.equal(unit.className, "adsbygoogle");
   }
+  assert.equal(new Set(slots.values()).size, 3);
 });
 
 test("skip when already reading, on fast scrolling or provider failure", () => {
